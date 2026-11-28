@@ -654,3 +654,45 @@ body {
     .grid-container { grid-template-columns: 1fr; }
 }
 
+/* === PREVENT DRAGGING === */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 600px) {
+  .navbar, .nav-container {
+    width: 100%;
+    max-width: 100vw;
+    padding: 8px 8px;
+    gap: 6px;
+    box-sizing: border-box;
+  }
+  .logo {
+    gap: 5px;
+    min-width: 0;
+  }
+  .logo-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .logo-name {
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  .logo-tag {
+    font-size: 8.5px;
+    white-space: nowrap;
+  }
+  .nav-actions {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .categories-btn,
+  .my-downloads-btn {
+    padding: 6px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
