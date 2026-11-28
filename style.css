@@ -654,19 +654,31 @@ body {
     .grid-container { grid-template-columns: 1fr; }
 }
 
-/* === PREVENT DRAGGING === */
+/* Prevent horizontal dragging across the entire page */
 html, body {
   max-width: 100%;
   overflow-x: hidden;
 }
 
+/* Edge-to-edge header alignment */
+.nav-container {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.logo {
+  margin-right: auto;
+}
+
+/* Mobile header sizing */
 @media (max-width: 600px) {
-  .navbar, .nav-container {
-    width: 100%;
-    max-width: 100vw;
-    padding: 8px 8px;
+  .nav-container {
+    padding: 8px 10px;
     gap: 6px;
-    box-sizing: border-box;
   }
   .logo {
     gap: 5px;
