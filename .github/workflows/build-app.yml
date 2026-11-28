@@ -48,19 +48,7 @@ jobs:
 
       - name: Install Cordova
         run: npm install -g cordova
-
-      - name: Disable Cordova Native Splash Screen
-        run: |
-          cordova plugin rm cordova-plugin-splashscreen || true
-          node -e '
-            const fs = require("fs");
-            let xml = fs.readFileSync("config.xml", "utf8");
-            if (!xml.includes("SplashScreenDelay")) {
-              xml = xml.replace("</widget>", "    <preference name=\"SplashScreenDelay\" value=\"0\" />\n    <preference name=\"AutoHideSplashScreen\" value=\"true\" />\n</widget>");
-              fs.writeFileSync("config.xml", xml);
-            }
-          '
-          
+    
       - name: Create & Build Android Wrapper
         run: |
           CLEAN_VERSION=$(echo "${{ github.event.inputs.version_name }}" | grep -oE '[0-9]+(\.[0-9]+)*' | head -n 1)
@@ -92,6 +80,9 @@ jobs:
               <preference name="Fullscreen" value="false" />
               <preference name="Orientation" value="default" />
               <preference name="AndroidInsecureFileModeEnabled" value="true" />
+              <preference name="SplashScreenDelay" value="0" />
+              <preference name="AutoHideSplashScreen" value="true" />
+              <preference name="AndroidWindowSplashScreenBackground" value="#0B1120" />
           </widget>
           EOF
 
