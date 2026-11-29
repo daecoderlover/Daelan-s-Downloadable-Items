@@ -54,7 +54,6 @@ jobs:
           CLEAN_VERSION=$(echo "${{ github.event.inputs.version_name }}" | grep -oE '[0-9]+(\.[0-9]+)*' | head -n 1)
           if [ -z "$CLEAN_VERSION" ]; then CLEAN_VERSION="1.3.7"; fi
 
-          cordova plugin add cordova-plugin-file
           cordova create app_wrapper io.github.daecoderlover.daelansitems "DaelansDownloads"
           
           ICON_PATH=$(find . -maxdepth 3 -name "gem192.png" | head -n 1)
@@ -91,6 +90,7 @@ jobs:
           </widget>
           EOF
 
+          cordova plugin add cordova-plugin-file
           cordova platform add android@13.0.0
           cordova build android --release -- --packageType=apk
 
