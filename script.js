@@ -217,7 +217,7 @@ function createItemCard(item) {
     updateFilterBar();
 }
 
-function addToLocals(itemId, btnElement) {
+async function addToLocals(itemId, btnElement) {
     const item = items.find(i => i.id === itemId);
     if (!item) return;
 
@@ -226,32 +226,33 @@ function addToLocals(itemId, btnElement) {
         return;
     }
 
-    btnElement.innerText = "Copying to Local...";
-    btnElement.disabled = true;
-
-    const urlsToCache = item.downloadLinks
-        .filter(link => isFileSafe(link.name))
-        .map(link => link.url);
-
-    if (item.thumbnail && !item.isVideoThumbnail) {
-        urlsToCache.push(item.thumbnail);
+    if (btnElement) {
+        btnElement.innerText = "Copying to Local...";
+        btnElement.disabled = true;
     }
 
-    if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.ready.then((registration) => {
-            const worker = navigator.serviceWorker.controller || registration.active;
-            if (worker) {
-                worker.postMessage({
-                    type: "SAVE_LOCAL_ITEM",
-                    id: item.id,
-                    urls: urlsToCache
-                });
-            } else {
-                markItemAsLocal(item.id);
-            }
-        });
-    } else {
+    try {
+        if (window.DaelanOfflineStorage) {
+            await window.DaelanOfflineStorage.saveItemInBackground(item);
+        }
+
+        // Also cache thumbnail in background if available
+        if (item.thumbnail && !item.isVideoThumbnail) {
+            try {
+                const cache = await caches.open("daelan-offline-locals-v1");
+                const thumbRes = await fetch(item.thumbnail);
+                if (thumbRes.ok) await cache.put(item.thumbnail, thumbRes.clone());
+            } catch (e) {}
+        }
+
         markItemAsLocal(item.id);
+    } catch (err) {
+        console.error("Background local save failed:", err);
+        if (btnElement) {
+            btnElement.innerText = "+ Add to Locals";
+            btnElement.disabled = false;
+        }
+        alert("Could not save file offline. Check your connection and try again.");
     }
 }
 
