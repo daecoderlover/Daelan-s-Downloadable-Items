@@ -145,62 +145,49 @@
           return;
         }
 
-           // Check if file is cached in Local Offline Storage first (even when data is ON!)
-   try {
-     const cache = await caches.open("daelan-offline-locals-v1");
-     const directUrl = safeLinks[0].url
-       .replace("https://github.com", "https://githubusercontent.com")
-       .replace("/raw/refs/heads/", "/")
-       .replace("/blob/refs/heads/", "/")
-       .replace("/blob/", "/")
-       .replace("/raw/", "/");
-     const cachedResponse =
-       (await cache.match(directUrl, { ignoreSearch: true })) ||
-       (await cache.match(safeLinks[0].url, { ignoreSearch: true }));
-     if (cachedResponse) {
-       statusText.textContent = "Saving from Local offline cache...";
-       const blob = await cachedResponse.blob();
-       const blobUrl = URL.createObjectURL(blob);
-       const a = document.createElement("a");
-       a.href = blobUrl;
-       a.download = safeLinks[0].name;
-       document.body.appendChild(a);
-       a.click();
-       document.body.removeChild(a);
-       setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-       statusText.textContent = "Saved offline (" + safeLinks[0].name + ")!";
-       return;
-     }
-   } catch (e) {
-     console.warn("Offline cache check skipped:", e);
-   }
+                 // 1. Check hidden App Data storage (daelan-offline-locals-v1) first—even when data is ON!
+      try {
+        const savedBlob = window.DaelanOfflineStorage
+          ? await window.DaelanOfflineStorage.getSavedBlob(safeLinks[0])
+          : null;
 
-           // Online Server behavior (Direct ://githubusercontent.com)
-   const directFallbackUrl = safeLinks[0].url
-     .replace("https://github.com", "https://://githubusercontent.com/")
-     .replace("/raw/refs/heads/", "/")
-     .replace("/blob/refs/heads/", "/")
-     .replace("/blob/", "/")
-     .replace("/raw/", "/");
-   statusText.textContent = "Starting download (" + safeLinks.length + " file)...";
-   if (/Android/i.test(navigator.userAgent)) {
-     window.location.href = directFallbackUrl;
-   } else {
-     safeLinks.forEach(link => {
-       const a = document.createElement("a");
-       a.href = link.url
-         .replace("https://github.com", "https://://githubusercontent.com/")
-         .replace("/raw/refs/heads/", "/")
-         .replace("/blob/refs/heads/", "/")
-         .replace("/blob/", "/")
-         .replace("/raw/", "/");
-       a.download = link.name;
-       document.body.appendChild(a);
-       a.click();
-       document.body.removeChild(a);
-          });
+        if (savedBlob) {
+          statusText.textContent = "Saving from Local offline storage...";
+          const blobUrl = URL.createObjectURL(savedBlob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = safeLinks[0].name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+          statusText.textContent = "Saved offline (" + safeLinks[0].name + ")!";
+          return;
         }
-      }, 1400);
+      } catch (e) {
+        console.warn("Offline cache check skipped:", e);
+      }
+
+      // 2. Online Server fallback (Direct ://githubusercontent.com)
+      const directFallbackUrl = window.DaelanOfflineStorage
+        ? window.DaelanOfflineStorage.toDirectUrl(safeLinks[0].url)
+        : safeLinks[0].url;
+      statusText.textContent = "Starting download (" + safeLinks.length + " file)...";
+      if (/Android/i.test(navigator.userAgent)) {
+        window.location.href = directFallbackUrl;
+      } else {
+        safeLinks.forEach(link => {
+          const a = document.createElement("a");
+          a.href = window.DaelanOfflineStorage
+            ? window.DaelanOfflineStorage.toDirectUrl(link.url)
+            : link.url;
+          a.download = link.name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+             });
+           }
+         }, 1400);
     }
         </script>
 </body>
