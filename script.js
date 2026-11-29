@@ -37,7 +37,7 @@ const items = [
         fileSize: "14.13 MB",
         dateCreated: "2026-09-25",
         downloadLinks: [
-            { url: "https://github.com/daecoderlover/Daelan-s-Downloadable-Items/raw/refs/heads/files_for_download/assets/Win12_Build.daex", name: "Win12_Build.daex" }
+            { url: "https://raw.githubusercontent.com/daecoderlover/Daelan-s-Downloadable-Items/files_for_download/assets/Win12_Build.daex", name: "Win12_Build.daex" }
         ],
         featured: true
     },
@@ -51,7 +51,7 @@ const items = [
         fileSize: "14.13 MB",
         dateCreated: "2026-09-25",
         downloadLinks: [
-            { url: "https://github.com/daecoderlover/Daelan-s-Downloadable-Items/raw/refs/heads/files_for_download/assets/Win12_Build.dae", name: "Win12_Build.dae" }
+            { url: "https://raw.githubusercontent.com/daecoderlover/Daelan-s-Downloadable-Items/files_for_download/assets/Win12_Build.dae", name: "Win12_Build.dae"  }
         ],
         featured: true
     },
