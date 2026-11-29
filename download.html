@@ -154,6 +154,34 @@
 
         if (savedBlob) {
           statusText.textContent = "Saving from Local offline storage...";
+
+          // Android Cordova APK: Write directly to public Downloads folder (My Files)
+          if (window.cordova && window.resolveLocalFileSystemURL && window.cordova.file) {
+            const targetDir = window.cordova.file.externalRootDirectory + "Download/";
+            window.resolveLocalFileSystemURL(targetDir, (dirEntry) => {
+              dirEntry.getFile(safeLinks[0].name, { create: true, exclusive: false }, (fileEntry) => {
+                fileEntry.createWriter((fileWriter) => {
+                  fileWriter.onwriteend = () => {
+                    statusText.textContent = "Saved to Downloads (" + safeLinks[0].name + ")!";
+                  };
+                  fileWriter.onerror = (err) => {
+                    console.error("Cordova write error:", err);
+                    statusText.textContent = "Save failed: " + (err.message || err.code);
+                  };
+                  fileWriter.write(savedBlob);
+                });
+              }, (err) => {
+                console.error("getFile error:", err);
+                statusText.textContent = "Could not create file in Downloads.";
+              });
+            }, (err) => {
+              console.error("resolveLocalFileSystemURL error:", err);
+              statusText.textContent = "Storage permission required to save to Downloads.";
+            });
+            return;
+          }
+
+          // Standard Browser / PWA fallback
           const blobUrl = URL.createObjectURL(savedBlob);
           const a = document.createElement("a");
           a.href = blobUrl;
