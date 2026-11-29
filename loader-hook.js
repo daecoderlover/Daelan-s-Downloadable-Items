@@ -1,3 +1,49 @@
+// Shared Offline Storage Helper (Connects script.js & download.html)
+window.DaelanOfflineStorage = {
+    CACHE_NAME: "daelan-offline-locals-v1",
+
+    toDirectUrl(url) {
+        if (!url) return "";
+        return url
+            .replace("https://github.com", "https://githubusercontent.com")
+            .replace("/raw/refs/heads/", "/")
+            .replace("/blob/refs/heads/", "/")
+            .replace("/blob/", "/")
+            .replace("/raw/", "/");
+    },
+
+    async saveItemInBackground(item) {
+        if (!item || !Array.isArray(item.downloadLinks)) return false;
+        const cache = await caches.open(this.CACHE_NAME);
+        for (const link of item.downloadLinks) {
+            const directUrl = this.toDirectUrl(link.url);
+            const res = await fetch(directUrl);
+            if (!res.ok) throw new Error("Failed to fetch " + link.name);
+            await cache.put(directUrl, res.clone());
+        }
+        return true;
+    },
+
+    async removeItemFromBackground(item) {
+        if (!item || !Array.isArray(item.downloadLinks)) return;
+        const cache = await caches.open(this.CACHE_NAME);
+        for (const link of item.downloadLinks) {
+            await cache.delete(this.toDirectUrl(link.url), { ignoreSearch: true });
+            await cache.delete(link.url, { ignoreSearch: true });
+        }
+    },
+
+    async getSavedBlob(link) {
+        if (!link) return null;
+        const cache = await caches.open(this.CACHE_NAME);
+        const directUrl = this.toDirectUrl(link.url);
+        const match =
+            (await cache.match(directUrl, { ignoreSearch: true })) ||
+            (await cache.match(link.url, { ignoreSearch: true }));
+        return match ? await match.blob() : null;
+    }
+};
+
 window.handleDownload = function(itemId) {
     const item = items.find(i => i.id === itemId);
     if (!item) return;
