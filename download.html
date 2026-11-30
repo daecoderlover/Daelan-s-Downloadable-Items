@@ -164,7 +164,7 @@
             });
             const a = document.createElement("a");
             a.href = dataUrl;
-            a.download = safeLinks.name;
+            a.download = safeLinks[0].name;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -175,8 +175,8 @@
           // 2. For large files (14MB+) inside Android WebView where blob:/data: are blocked:
           // Hand off direct ://githubusercontent.com URL to Android's system DownloadManager
           const directUrl = window.DaelanOfflineStorage
-            ? window.DaelanOfflineStorage.toDirectUrl(safeLinks.url)
-            : safeLinks.url;
+            ? window.DaelanOfflineStorage.toDirectUrl(safeLinks[0].url)
+            : safeLinks[0].url;
           statusText.textContent = "Handing off to Android Downloads...";
           window.location.href = directUrl;
           return;
