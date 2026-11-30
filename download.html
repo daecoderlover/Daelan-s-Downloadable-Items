@@ -152,39 +152,33 @@
           ? await window.DaelanOfflineStorage.getSavedBlob(safeLinks[0])
           : null;
 
-                if (savedBlob) {
+        if (savedBlob) {
           statusText.textContent = "Preparing offline file...";
-          const fileObj = new File([savedBlob], safeLinks[0].name, {
-            type: savedBlob.type || "application/octet-stream"
-          });
 
-          // Android WebView / Cordova: Opens native Android Save to My Files sheet
-          if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-            try {
-              await navigator.share({
-                files: [fileObj],
-                title: safeLinks[0].name
-              });
-              statusText.textContent = "Saved offline (" + safeLinks[0].name + ")!";
-              return;
-            } catch (shareErr) {
-              if (shareErr.name === "AbortError") {
-                statusText.textContent = "Save cancelled.";
-                return;
-              }
-            }
+          // 1. Try data: URI download for files under 8MB (supported by Android WebView)
+          if (savedBlob.size < 8 * 1024 * 1024) {
+            const dataUrl = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result);
+              reader.readAsDataURL(savedBlob);
+            });
+            const a = document.createElement("a");
+            a.href = dataUrl;
+            a.download = safeLinks.name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            statusText.textContent = "Saved offline (" + safeLinks.name + ")!";
+            return;
           }
 
-          // Standard Desktop / Browser fallback
-          const blobUrl = URL.createObjectURL(savedBlob);
-          const a = document.createElement("a");
-          a.href = blobUrl;
-          a.download = safeLinks[0].name;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-          statusText.textContent = "Saved offline (" + safeLinks[0].name + ")!";
+          // 2. For large files (14MB+) inside Android WebView where blob:/data: are blocked:
+          // Hand off direct ://githubusercontent.com URL to Android's system DownloadManager
+          const directUrl = window.DaelanOfflineStorage
+            ? window.DaelanOfflineStorage.toDirectUrl(safeLinks.url)
+            : safeLinks.url;
+          statusText.textContent = "Handing off to Android Downloads...";
+          window.open(directUrl, "_system");
           return;
         }
       } catch (e) {
