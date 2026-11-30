@@ -152,36 +152,30 @@
           ? await window.DaelanOfflineStorage.getSavedBlob(safeLinks[0])
           : null;
 
-        if (savedBlob) {
-          statusText.textContent = "Saving from Local offline storage...";
+                if (savedBlob) {
+          statusText.textContent = "Preparing offline file...";
+          const fileObj = new File([savedBlob], safeLinks[0].name, {
+            type: savedBlob.type || "application/octet-stream"
+          });
 
-          // Android Cordova APK: Write directly to public Downloads folder (My Files)
-          if (window.cordova && window.resolveLocalFileSystemURL && window.cordova.file) {
-            const targetDir = window.cordova.file.externalRootDirectory + "Download/";
-            window.resolveLocalFileSystemURL(targetDir, (dirEntry) => {
-              dirEntry.getFile(safeLinks[0].name, { create: true, exclusive: false }, (fileEntry) => {
-                fileEntry.createWriter((fileWriter) => {
-                  fileWriter.onwriteend = () => {
-                    statusText.textContent = "Saved to Downloads (" + safeLinks[0].name + ")!";
-                  };
-                  fileWriter.onerror = (err) => {
-                    console.error("Cordova write error:", err);
-                    statusText.textContent = "Save failed: " + (err.message || err.code);
-                  };
-                  fileWriter.write(savedBlob);
-                });
-              }, (err) => {
-                console.error("getFile error:", err);
-                statusText.textContent = "Could not create file in Downloads.";
+          // Android WebView / Cordova: Opens native Android Save to My Files sheet
+          if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+            try {
+              await navigator.share({
+                files: [fileObj],
+                title: safeLinks[0].name
               });
-            }, (err) => {
-              console.error("resolveLocalFileSystemURL error:", err);
-              statusText.textContent = "Storage permission required to save to Downloads.";
-            });
-            return;
+              statusText.textContent = "Saved offline (" + safeLinks[0].name + ")!";
+              return;
+            } catch (shareErr) {
+              if (shareErr.name === "AbortError") {
+                statusText.textContent = "Save cancelled.";
+                return;
+              }
+            }
           }
 
-          // Standard Browser / PWA fallback
+          // Standard Desktop / Browser fallback
           const blobUrl = URL.createObjectURL(savedBlob);
           const a = document.createElement("a");
           a.href = blobUrl;
