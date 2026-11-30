@@ -274,26 +274,44 @@
     </nav>
 
      <!-- Upload Page View (Shares Top Navbar) -->
-    <section id="upload-view" style="display:none; padding:40px 16px 60px; justify-content:center; align-items:center;">
-      <div style="width:100%; max-width:400px; background:#0F172A; border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:28px 22px; text-align:center; box-shadow:0 20px 45px rgba(0,0,0,0.65);">
+    <section id="upload-view" style="display:none; padding:32px 16px 60px; justify-content:center; align-items:center;">
+      <div style="width:100%; max-width:420px; background:#0F172A; border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:26px 20px; text-align:center; box-shadow:0 20px 45px rgba(0,0,0,0.65);">
         <!-- Top "In Development" Pill + Bold Yellow/Black BETA Logo -->
-        <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(250,204,21,0.14); border:1px solid rgba(250,204,21,0.35); padding:6px 12px; border-radius:999px; margin-bottom:16px;">
+        <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(250,204,21,0.14); border:1px solid rgba(250,204,21,0.35); padding:6px 12px; border-radius:999px; margin-bottom:14px;">
           <span style="background:#FACC15; color:#000000; font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">BETA</span>
           <span style="font-size:13px; font-weight:700; color:#FACC15;">In Development</span>
         </div>
 
-        <h2 style="font-size:20px; font-weight:700; color:#F8FAFC; margin:0 0 8px;">Upload Files</h2>
-        <p style="font-size:13px; color:#94A3B8; line-height:1.5; margin:0 0 20px;">
-          Direct browser uploads are disabled while the upload system is still in development.
+        <h2 style="font-size:20px; font-weight:700; color:#F8FAFC; margin:0 0 6px;">Upload to Review Queue</h2>
+        <p style="font-size:12.5px; color:#94A3B8; line-height:1.5; margin:0 0 18px;">
+          Uploads go straight to the <code style="color:#38BDF8;">files_for_download</code> branch for <strong>CodeQL Advanced</strong>, <strong>daelan-bot</strong>, and <strong>daecoderlover</strong> safety review before appearing on Home.
         </p>
 
-        <!-- Disabled Upload Placeholder -->
-        <div aria-disabled="true" style="border:1.5px dashed rgba(148,163,184,0.3); background:rgba(30,41,59,0.45); border-radius:12px; padding:20px 16px; margin-bottom:22px; color:#64748B; font-size:13px; cursor:not-allowed; user-select:none;">
-          <svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="currentColor" style="width:28px; height:28px; margin-bottom:8px; color:#64748B;">
-            <path fill-rule="evenodd" d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z" clip-rule="evenodd" />
-          </svg>
-          <div>File Uploads Locked (Cannot Upload Yet)</div>
+        <!-- GitHub Fine-Grained Token Input (Stored locally in your browser/app only) -->
+        <div style="text-align:left; margin-bottom:12px;">
+          <label for="gh-upload-token" style="display:block; font-size:11.5px; font-weight:600; color:#CBD5E1; margin-bottom:5px;">
+            GitHub Fine-Grained Token (Saved on this device only)
+          </label>
+          <input type="password" id="gh-upload-token" placeholder="github_pat_..." onchange="localStorage.setItem('daelan-gh-pat', this.value.trim())" style="width:100%; padding:10px 12px; background:#1E293B; border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#F8FAFC; font-size:13px; box-sizing:border-box;" />
         </div>
+
+        <!-- File Picker Dropzone -->
+        <label for="gh-upload-file" style="display:block; border:1.5px dashed rgba(56,189,248,0.45); background:rgba(30,41,59,0.55); border-radius:12px; padding:18px 14px; margin-bottom:14px; color:#E2E8F0; font-size:13px; cursor:pointer;">
+          <svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="currentColor" style="width:26px; height:26px; margin-bottom:6px; color:#38BDF8;">
+            <path fill-rule="evenodd" d="M11.47 2.47a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06l-3.22-3.22V16.5a.75.75 0 0 1-1.5 0V4.81L8.03 8.03a.75.75 0 0 1-1.06-1.06l4.5-4.5ZM3 15.75a.75.75 0 0 1 .75.75v2.25a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V16.5a.75.75 0 0 1 1.5 0v2.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V16.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
+          </svg>
+          <div id="gh-upload-filename" style="font-weight:600;">Tap to choose a file (Max 25 MB)</div>
+          <div style="font-size:11px; color:#94A3B8; margin-top:3px;">Target: <code>files_for_download/assets/</code></div>
+          <input type="file" id="gh-upload-file" style="display:none;" onchange="document.getElementById('gh-upload-filename').textContent = this.files[0] ? this.files[0].name + ' (' + (this.files[0].size / 1024 / 1024).toFixed(2) + ' MB)' : 'Tap to choose a file (Max 25 MB)'" />
+        </label>
+
+        <!-- Submit to files_for_download Button -->
+        <button type="button" id="gh-upload-submit" onclick="uploadToGitHubStaging()" style="width:100%; padding:11px 16px; background:#38BDF8; color:#0F172A; font-size:14px; font-weight:800; border:none; border-radius:10px; cursor:pointer; margin-bottom:12px;">
+          Upload to files_for_download
+        </button>
+
+        <!-- Status Feedback -->
+        <div id="gh-upload-status" style="font-size:12px; color:#94A3B8; min-height:18px; margin-bottom:16px; word-break:break-word;"></div>
 
         <!-- Yellow "Home" Button + Green #1F883D "Github" Button -->
         <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
@@ -309,6 +327,106 @@
           </a>
         </div>
       </div>
+
+      <script>
+        // Restore saved token on this device if previously entered
+        window.addEventListener('DOMContentLoaded', () => {
+          const savedToken = localStorage.getItem('daelan-gh-pat');
+          const tokenInput = document.getElementById('gh-upload-token');
+          if (savedToken && tokenInput) tokenInput.value = savedToken;
+        });
+
+        async function uploadToGitHubStaging() {
+          const tokenInput = document.getElementById('gh-upload-token');
+          const fileInput = document.getElementById('gh-upload-file');
+          const statusEl = document.getElementById('gh-upload-status');
+          const submitBtn = document.getElementById('gh-upload-submit');
+
+          const token = (tokenInput ? tokenInput.value.trim() : '') || localStorage.getItem('daelan-gh-pat') || '';
+          const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+          if (!token) {
+            statusEl.style.color = '#F87171';
+            statusEl.textContent = 'Enter your GitHub Fine-Grained Token first.';
+            return;
+          }
+          if (!file) {
+            statusEl.style.color = '#F87171';
+            statusEl.textContent = 'Select a file to upload first.';
+            return;
+          }
+          if (file.size > 25 * 1024 * 1024) {
+            statusEl.style.color = '#F87171';
+            statusEl.textContent = 'File exceeds GitHub API 25 MB limit.';
+            return;
+          }
+
+          localStorage.setItem('daelan-gh-pat', token);
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Uploading to files_for_download...';
+          statusEl.style.color = '#38BDF8';
+          statusEl.textContent = 'Encoding and sending to GitHub...';
+
+          try {
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const apiUrl = `https://github.com{safeName}`;
+
+            // Convert file to Base64
+            const base64Content = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result.split(',')[1]);
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+            });
+
+            // Check if file already exists on files_for_download to get its SHA
+            let existingSha = null;
+            const checkRes = await fetch(`${apiUrl}?ref=files_for_download`, {
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/vnd.github+json'
+              }
+            });
+            if (checkRes.ok) {
+              const existingData = await checkRes.json();
+              existingSha = existingData.sha;
+            }
+
+            const bodyPayload = {
+              message: `Upload ${safeName} to files_for_download for safety review`,
+              content: base64Content,
+              branch: 'files_for_download'
+            };
+            if (existingSha) bodyPayload.sha = existingSha;
+
+            const putRes = await fetch(apiUrl, {
+              method: 'PUT',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/vnd.github+json',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(bodyPayload)
+            });
+
+            if (!putRes.ok) {
+              const errData = await putRes.json().catch(() => ({}));
+              throw new Error(errData.message || `GitHub API Error (${putRes.status})`);
+            }
+
+            statusEl.style.color = '#4ADE80';
+            statusEl.textContent = `Uploaded assets/${safeName} to files_for_download! CodeQL & daelan-bot review triggered.`;
+            fileInput.value = '';
+            document.getElementById('gh-upload-filename').textContent = 'Tap to choose a file (Max 25 MB)';
+          } catch (err) {
+            statusEl.style.color = '#F87171';
+            statusEl.textContent = 'Upload failed: ' + err.message;
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Upload to files_for_download';
+          }
+        }
+      </script>
     </section>
     
     <!-- Hero Section -->
@@ -544,7 +662,7 @@
     <!-- Floating Debug Info Panel -->
     <div id="debug-panel">
         [DEBUG] Status: <span id="debug-status" style="color: #ff9900;">Checking...</span><br>
-        [DEBUG] Version: <span id="debug-version" style="color: #fff;">v1.5.0.8 (Beta)</span><br>
+        [DEBUG] Version: <span id="debug-version" style="color: #fff;">v1.5.0.9 (Beta Server)</span><br>
         [DEBUG] Device: <span id="debug-device" style="color: #00d8ff;">Detecting...</span>
     </div>
 
