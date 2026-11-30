@@ -178,7 +178,7 @@
             ? window.DaelanOfflineStorage.toDirectUrl(safeLinks.url)
             : safeLinks.url;
           statusText.textContent = "Handing off to Android Downloads...";
-          window.open(directUrl, "_system");
+          window.location.href = directUrl;
           return;
         }
       } catch (e) {
