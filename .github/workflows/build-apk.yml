@@ -77,7 +77,9 @@ jobs:
               <content src="https://daecoderlover.github.io/Daelan-s-Downloadable-Items/" />
               ${ICON_TAG}
               <access origin="*" />
-              <allow-navigation href="index.html" />
+              <allow-navigation href="https://daecoderlover.github.io/Daelan-s-Downloadable-Items/*" />
+              <allow-navigation href="file://*" />
+              <allow-navigation href="*://localhost/*" />
               <allow-intent href="http://*/*" />
               <allow-intent href="https://*/*" />
               <preference name="Fullscreen" value="false" />
