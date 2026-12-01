@@ -168,7 +168,7 @@
     <!-- Navigation -->
     <nav class="navbar">
         <div class="nav-container">
-                        <!-- Three-Lines Hamburger Menu (First in Navbar) -->
+            <!-- Three-Lines Hamburger Menu (First in Navbar) -->
             <div style="position:relative; display:inline-flex; align-items:center;">
                 <button type="button" id="main-hamburger-btn" onclick="toggleMainNavMenu(event)" aria-label="Menu" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; background:#1E293B; border:1px solid rgba(255,255,255,0.14); border-radius:8px; color:#F8FAFC; cursor:pointer;">
                     <svg xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:20px; height:20px;">
@@ -292,14 +292,14 @@
           <svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="currentColor" style="width:26px; height:26px; margin-bottom:6px; color:#38BDF8;">
             <path fill-rule="evenodd" d="M11.47 2.47a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06l-3.22-3.22V16.5a.75.75 0 0 1-1.5 0V4.81L8.03 8.03a.75.75 0 0 1-1.06-1.06l4.5-4.5ZM3 15.75a.75.75 0 0 1 .75.75v2.25a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V16.5a.75.75 0 0 1 1.5 0v2.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V16.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
           </svg>
-          <div id="gh-upload-filename" style="font-weight:600;">Tap to choose a file (Max 25 MB)</div>
+          <div id="gh-upload-filename" style="font-weight:600;">Tap to choose a file (Max 100 MB)</div>
           <div style="font-size:11px; color:#94A3B8; margin-top:3px;">Target: <code>files_for_download/assets/</code></div>
-          <input type="file" id="gh-upload-file" style="display:none;" onchange="const f = this.files && this.files.at(0); document.getElementById('gh-upload-filename').textContent = f ? f.name + ' (' + (f.size / 1024 / 1024).toFixed(2) + ' MB)' : 'Tap to choose a file (Max 25 MB)'" />
+          <input type="file" id="gh-upload-file" style="display:none;" onchange="const f = this.files && this.files[0]; document.getElementById('gh-upload-filename').textContent = f ? f.name + ' (' + (f.size / 1024 / 1024).toFixed(2) + ' MB)' : 'Tap to choose a file (Max 100 MB)'" />
         </label>
 
         <!-- Submit to files_for_download Button -->
         <button type="button" id="gh-upload-submit" onclick="uploadViaCloudflareWorker()" style="width:100%; padding:11px 16px; background:#38BDF8; color:#0F172A; font-size:14px; font-weight:800; border:none; border-radius:10px; cursor:pointer; margin-bottom:12px;">
-          Upload to files_for_download
+          Upload
         </button>
 
         <!-- Status Feedback -->
