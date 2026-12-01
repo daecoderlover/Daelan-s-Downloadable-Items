@@ -1,4 +1,4 @@
-const CACHE_NAME = "v1.5.0.8 (Beta)";
+const CACHE_NAME = "v1.5.0.10 (Beta)";
 const OFFLINE_CACHE = "daelan-offline-locals-v1";
 const CORE_ASSETS = [
   "./",
@@ -91,6 +91,7 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  if (!event.request.url.startsWith(self.location.origin) || event.request.method !== "GET") return;
   event.respondWith(
     caches.open(OFFLINE_CACHE).then((offlineCache) => {
       return offlineCache.match(event.request, { ignoreSearch: true }).then((cachedLocalFile) => {
