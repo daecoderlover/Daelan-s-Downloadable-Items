@@ -273,7 +273,7 @@
         </div>
     </nav>
 
-     <!-- Upload Page View (Shares Top Navbar) -->
+    <!-- Upload Page View (Shares Top Navbar) -->
     <section id="upload-view" style="display:none; padding:32px 16px 60px; justify-content:center; align-items:center;">
       <div style="width:100%; max-width:420px; background:#0F172A; border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:26px 20px; text-align:center; box-shadow:0 20px 45px rgba(0,0,0,0.65);">
         <!-- Top "In Development" Pill + Bold Yellow/Black BETA Logo -->
@@ -287,14 +287,6 @@
           Uploads go straight to the <code style="color:#38BDF8;">files_for_download</code> branch for <strong>CodeQL Advanced</strong>, <strong>daelan-bot</strong>, and <strong>daecoderlover</strong> safety review before appearing on Home.
         </p>
 
-        <!-- GitHub Fine-Grained Token Input (Stored locally in your browser/app only) -->
-        <div style="text-align:left; margin-bottom:12px;">
-          <label for="gh-upload-token" style="display:block; font-size:11.5px; font-weight:600; color:#CBD5E1; margin-bottom:5px;">
-            GitHub Fine-Grained Token (Saved on this device only)
-          </label>
-          <input type="password" id="gh-upload-token" placeholder="github_pat_..." onchange="localStorage.setItem('daelan-gh-pat', this.value.trim())" style="width:100%; padding:10px 12px; background:#1E293B; border:1px solid rgba(255,255,255,0.15); border-radius:10px; color:#F8FAFC; font-size:13px; box-sizing:border-box;" />
-        </div>
-
         <!-- File Picker Dropzone -->
         <label for="gh-upload-file" style="display:block; border:1.5px dashed rgba(56,189,248,0.45); background:rgba(30,41,59,0.55); border-radius:12px; padding:18px 14px; margin-bottom:14px; color:#E2E8F0; font-size:13px; cursor:pointer;">
           <svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="currentColor" style="width:26px; height:26px; margin-bottom:6px; color:#38BDF8;">
@@ -302,11 +294,11 @@
           </svg>
           <div id="gh-upload-filename" style="font-weight:600;">Tap to choose a file (Max 25 MB)</div>
           <div style="font-size:11px; color:#94A3B8; margin-top:3px;">Target: <code>files_for_download/assets/</code></div>
-          <input type="file" id="gh-upload-file" style="display:none;" onchange="document.getElementById('gh-upload-filename').textContent = this.files[0] ? this.files[0].name + ' (' + (this.files[0].size / 1024 / 1024).toFixed(2) + ' MB)' : 'Tap to choose a file (Max 25 MB)'" />
+          <input type="file" id="gh-upload-file" style="display:none;" onchange="const f = this.files && this.files.at(0); document.getElementById('gh-upload-filename').textContent = f ? f.name + ' (' + (f.size / 1024 / 1024).toFixed(2) + ' MB)' : 'Tap to choose a file (Max 25 MB)'" />
         </label>
 
         <!-- Submit to files_for_download Button -->
-        <button type="button" id="gh-upload-submit" onclick="uploadToGitHubStaging()" style="width:100%; padding:11px 16px; background:#38BDF8; color:#0F172A; font-size:14px; font-weight:800; border:none; border-radius:10px; cursor:pointer; margin-bottom:12px;">
+        <button type="button" id="gh-upload-submit" onclick="uploadViaCloudflareWorker()" style="width:100%; padding:11px 16px; background:#38BDF8; color:#0F172A; font-size:14px; font-weight:800; border:none; border-radius:10px; cursor:pointer; margin-bottom:12px;">
           Upload to files_for_download
         </button>
 
@@ -319,7 +311,7 @@
             Home
           </button>
 
-          <a href="https://github.com" target="_blank" rel="noopener" style="flex:1; min-width:130px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:11px 16px; background-color:#1F883D; color:#FFFFFF; font-size:14px; font-weight:700; border:none; border-radius:10px; text-decoration:none; cursor:pointer;">
+          <a href="https://daecoderlover.github.io/Daelan-s-Downloadable-Items/" target="_blank" rel="noopener" style="flex:1; min-width:130px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:11px 16px; background-color:#1F883D; color:#FFFFFF; font-size:14px; font-weight:700; border:none; border-radius:10px; text-decoration:none; cursor:pointer;">
             <span>Github</span>
             <svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="currentColor" style="width:16px; height:16px; flex-shrink:0;">
               <path fill-rule="evenodd" d="M15.75 2.25H21a.75.75 0 0 1 .75.75v5.25a.75.75 0 0 1-1.5 0V4.81L8.03 17.03a.75.75 0 0 1-1.06-1.06L19.19 3.75h-3.44a.75.75 0 0 1 0-1.5Zm-10.5 4.5a1.5 1.5 0 0 0-1.5 1.5v10.5a1.5 1.5 0 0 0 1.5 1.5h10.5a1.5 1.5 0 0 0 1.5-1.5V10.5a.75.75 0 0 1 1.5 0v8.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V8.25a3 3 0 0 1 3-3h8.25a.75.75 0 0 1 0 1.5H5.25Z" clip-rule="evenodd" />
@@ -329,27 +321,14 @@
       </div>
 
       <script>
-        // Restore saved token on this device if previously entered
-        window.addEventListener('DOMContentLoaded', () => {
-          const savedToken = localStorage.getItem('daelan-gh-pat');
-          const tokenInput = document.getElementById('gh-upload-token');
-          if (savedToken && tokenInput) tokenInput.value = savedToken;
-        });
+        const CLOUDFLARE_UPLOAD_URL = "https://workers.dev";
 
-        async function uploadToGitHubStaging() {
-          const tokenInput = document.getElementById('gh-upload-token');
+        async function uploadViaCloudflareWorker() {
           const fileInput = document.getElementById('gh-upload-file');
           const statusEl = document.getElementById('gh-upload-status');
           const submitBtn = document.getElementById('gh-upload-submit');
 
-          const token = (tokenInput ? tokenInput.value.trim() : '') || localStorage.getItem('daelan-gh-pat') || '';
-          const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-
-          if (!token) {
-            statusEl.style.color = '#F87171';
-            statusEl.textContent = 'Enter your GitHub Fine-Grained Token first.';
-            return;
-          }
+          const file = fileInput && fileInput.files ? fileInput.files.at(0) : null;
           if (!file) {
             statusEl.style.color = '#F87171';
             statusEl.textContent = 'Select a file to upload first.';
@@ -357,65 +336,37 @@
           }
           if (file.size > 25 * 1024 * 1024) {
             statusEl.style.color = '#F87171';
-            statusEl.textContent = 'File exceeds GitHub API 25 MB limit.';
+            statusEl.textContent = 'File exceeds 25 MB limit.';
             return;
           }
 
-          localStorage.setItem('daelan-gh-pat', token);
           submitBtn.disabled = true;
           submitBtn.textContent = 'Uploading to files_for_download...';
           statusEl.style.color = '#38BDF8';
-          statusEl.textContent = 'Encoding and sending to GitHub...';
+          statusEl.textContent = 'Sending securely via Cloudflare Worker...';
 
           try {
-            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-            const apiUrl = `https://github.com{safeName}`;
-
-            // Convert file to Base64
             const base64Content = await new Promise((resolve, reject) => {
               const reader = new FileReader();
-              reader.onload = () => resolve(reader.result.split(',')[1]);
+              reader.onload = () => resolve(reader.result.split(',').at(1));
               reader.onerror = reject;
               reader.readAsDataURL(file);
             });
 
-            // Check if file already exists on files_for_download to get its SHA
-            let existingSha = null;
-            const checkRes = await fetch(`${apiUrl}?ref=files_for_download`, {
-              headers: {
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'application/vnd.github+json'
-              }
-            });
-            if (checkRes.ok) {
-              const existingData = await checkRes.json();
-              existingSha = existingData.sha;
-            }
-
-            const bodyPayload = {
-              message: `Upload ${safeName} to files_for_download for safety review`,
-              content: base64Content,
-              branch: 'files_for_download'
-            };
-            if (existingSha) bodyPayload.sha = existingSha;
-
-            const putRes = await fetch(apiUrl, {
-              method: 'PUT',
-              headers: {
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'application/vnd.github+json',
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify(bodyPayload)
+            const res = await fetch(CLOUDFLARE_UPLOAD_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                fileName: file.name,
+                base64Content: base64Content
+              })
             });
 
-            if (!putRes.ok) {
-              const errData = await putRes.json().catch(() => ({}));
-              throw new Error(errData.message || `GitHub API Error (${putRes.status})`);
-            }
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Upload failed');
 
             statusEl.style.color = '#4ADE80';
-            statusEl.textContent = `Uploaded assets/${safeName} to files_for_download! CodeQL & daelan-bot review triggered.`;
+            statusEl.textContent = `Uploaded ${data.file} to files_for_download! CodeQL & daelan-bot review triggered.`;
             fileInput.value = '';
             document.getElementById('gh-upload-filename').textContent = 'Tap to choose a file (Max 25 MB)';
           } catch (err) {
@@ -662,7 +613,7 @@
     <!-- Floating Debug Info Panel -->
     <div id="debug-panel">
         [DEBUG] Status: <span id="debug-status" style="color: #ff9900;">Checking...</span><br>
-        [DEBUG] Version: <span id="debug-version" style="color: #fff;">v1.5.0.9 (Beta Server)</span><br>
+        [DEBUG] Version: <span id="debug-version" style="color: #fff;">v1.5.0.10 (Beta Server)</span><br>
         [DEBUG] Device: <span id="debug-device" style="color: #00d8ff;">Detecting...</span>
     </div>
 
