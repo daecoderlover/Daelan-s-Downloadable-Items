@@ -1,0 +1,25 @@
+name: Deploy Cloudflare Upload Worker
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/worker/**'
+      - '.github/workflows/deploy-worker.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy Worker & Sync GITHUB_TOKEN Secret
+        working-directory: .github/workflows/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GH_UPLOAD_TOKEN: ${{ secrets.GH_UPLOAD_TOKEN }}
+        run: |
+          npx wrangler deploy
+          printf "%s" "$GH_UPLOAD_TOKEN" | npx wrangler secret put GITHUB_TOKEN
+          
