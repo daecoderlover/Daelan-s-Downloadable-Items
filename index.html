@@ -328,7 +328,7 @@
           const statusEl = document.getElementById('gh-upload-status');
           const submitBtn = document.getElementById('gh-upload-submit');
 
-          const file = fileInput && fileInput.files ? fileInput.files.at(0) : null;
+          const file = fileInput && fileInput.files ? fileInput.files[0] : null;
           if (!file) {
             statusEl.style.color = '#F87171';
             statusEl.textContent = 'Select a file to upload first.';
