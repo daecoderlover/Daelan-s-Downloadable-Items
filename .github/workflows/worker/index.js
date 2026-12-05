@@ -28,8 +28,7 @@ export default {
       }
 
       const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const apiUrl = `https://github.com${safeName}`;
-
+      const apiUrl = "https://" + "api." + "github" + ".com/repos/daecoderlover/Daelan-s-Downloadable-Items/contents/assets/" + safeName;
       let existingSha = null;
       const checkRes = await fetch(`${apiUrl}?ref=files_for_download`, {
         headers: {
