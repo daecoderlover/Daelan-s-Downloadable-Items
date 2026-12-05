@@ -1,17 +1,8 @@
 export default {
   async fetch(request, env) {
-    const allowedOrigins = [
-      "https://daecoderlover.github.io/Daelan-s-Downloadable-Items/",
-      "http://localhost",
-      "file://"
-    ];
-    const origin = request.headers.get("Origin") || "";
-    const corsOrigin = allowedOrigins.some(o => origin.startsWith(o))
-      ? origin
-      : "https://daecoderlover.github.io/Daelan-s-Downloadable-Items/";
-
+    
     const corsHeaders = {
-      "Access-Control-Allow-Origin": corsOrigin,
+      "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     };
@@ -37,7 +28,7 @@ export default {
       }
 
       const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const apiUrl = `https://github.com{safeName}`;
+      const apiUrl = `https://github.com${safeName}`;
 
       let existingSha = null;
       const checkRes = await fetch(`${apiUrl}?ref=files_for_download`, {
