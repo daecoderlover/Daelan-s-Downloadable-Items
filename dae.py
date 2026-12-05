@@ -40,7 +40,7 @@ def load_items():
     except Exception:
         pass
 
-    # 2. Parse items directly from script.js today (local repo first, then live GitHub fetch)
+    # 2. Parse const items from script.js today (local repo first, then live GitHub fetch)
     local_js = os.path.join(REPO_DIR, "script.js")
     if os.path.exists(local_js):
         with open(local_js, "r", encoding="utf-8") as f:
@@ -49,20 +49,25 @@ def load_items():
         js_text = fetch(GITHUB_RAW + "script.js")
 
     items = []
-    blocks = re.findall(r'\{[^{}]*?\bid\s*:\s*(\d+)[^{}]*?links\s*:\s*\[(.*?)\][^{}]*?\}', js_text, re.DOTALL)
+    # Matches downloadLinks: [ ... ] (and fallback links: [ ... ])
+    blocks = re.findall(r'\bid\s*:\s*(\d+).*?(?:downloadLinks|links)\s*:\s*\[(.*?)\]', js_text, re.DOTALL)
     for item_id, links_block in blocks:
         pos = js_text.find(f"id: {item_id}")
         title_m = re.search(r'title\s*:\s*["\']([^"\']+)["\']', js_text[pos:pos + 400])
         url_m = re.search(r'url\s*:\s*["\']([^"\']+)["\']', links_block)
         name_m = re.search(r'name\s*:\s*["\']([^"\']+)["\']', links_block)
         if url_m:
+            raw_url = url_m.group(1)
+            # Resolve relative paths like "assets/sample-1.jpg" to your repo's raw URL
+            if not raw_url.startswith("http"):
+                raw_url = GITHUB_RAW + raw_url.lstrip("./")
             items.append({
                 "id": int(item_id),
                 "title": title_m.group(1) if title_m else f"Item #{item_id}",
-                "file": name_m.group(1) if name_m else os.path.basename(url_m.group(1).split("?")[0]),
-                "url": url_m.group(1)
+                "file": name_m.group(1) if name_m else os.path.basename(raw_url.split("?")[0]),
+                "url": raw_url
             })
-    return items
+    return items               
 
 def cmd_upload(rel_path):
     full_path = os.path.abspath(rel_path)
