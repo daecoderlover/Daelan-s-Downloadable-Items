@@ -9,7 +9,7 @@ import urllib.request
 
 REPO_DIR = os.path.dirname(os.path.realpath(__file__))
 DOWNLOAD_DIR = "/sdcard/Download"
-WORKER_URL = "https://workers.dev"
+WORKER_URL = "https://daecoderlover-upload.daecoderlover.workers.dev"
 GITHUB_RAW = "https://" + "raw.githubusercontent" + ".com/daecoderlover/Daelan-s-Downloadable-Items/main/"
 PWA_URL = "https://daecoderlover.github.io/Daelan-s-Downloadable-Items/"
 
