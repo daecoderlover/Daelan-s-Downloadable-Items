@@ -1,0 +1,12 @@
+mkdir -p ~/dae-deb/DEBIAN ~/dae-deb/data/data/com.termux/files/usr/bin
+cp ~/Daelan-s-Downloadable-Items/dae.py ~/dae-deb/data/data/com.termux/files/usr/bin/dae
+chmod 755 ~/dae-deb/data/data/com.termux/files/usr/bin/dae
+cat << 'EOF' > ~/dae-deb/DEBIAN/control
+Package: daelan-cli
+Version: 0.0.2
+Architecture: all
+Maintainer: daecoderlover
+Depends: python, git
+Description: Daelan's Downloadable Items CLI (D: terminal)
+EOF
+dpkg-deb --build ~/dae-deb ~/Daelan-s-Downloadable-Items/daelan-cli_0.0.2_all.deb
