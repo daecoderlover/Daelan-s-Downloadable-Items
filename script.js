@@ -26,78 +26,24 @@ const CATEGORY_GROUPS = {
     "Archives": ARCHIVE_CATEGORIES
 };
 
-const items = [
-    {
-        id: 1,
-        title: "Windows 12 Presentation Pack DAEX",
-        description: "Complete presentation show showcasing Windows 12 editions, launcher designs, and UI concepts",
-        category: "Daelan's Archives",
-        thumbnail: "assets/Win12_Launcher_Preview_Video.mp4",
-        isVideoThumbnail: true,
-        fileSize: "14.13 MB",
-        dateCreated: "2026-09-25",
-        downloadLinks: [
-            { url: "https://raw.githubusercontent.com/daecoderlover/Daelan-s-Downloadable-Items/files_for_download/assets/Win12_Build.daex", name: "Win12_Build.daex" }
-        ],
-        featured: true
-    },
-    {
-        id: 2,
-        title: "Windows 12 Presentation Pack DAE",
-        description: "Complete presentation show showcasing Windows 12 editions, launcher designs, and UI concepts",
-        category: "Old Daelan's Archives",
-        thumbnail: "assets/Win12_Launcher_Preview_Video.mp4",
-        isVideoThumbnail: true,
-        fileSize: "14.13 MB",
-        dateCreated: "2026-09-25",
-        downloadLinks: [
-            { url: "https://raw.githubusercontent.com/daecoderlover/Daelan-s-Downloadable-Items/files_for_download/assets/Win12_Build.dae", name: "Win12_Build.dae"  }
-        ],
-        featured: true
-    },
-    {
-        id: 3,
-        title: "Photo Preview",
-        description: "Sample preview item — replace with your own creations",
-        category: "Media",
-        thumbnail: "assets/sample-1.jpg",
-        isVideoThumbnail: false,
-        fileSize: "8.2 MB",
-        dateCreated: "2026-09-24",
-        downloadLinks: [
-            { url: "assets/sample-1.jpg", name: "sample-1.jpg" }
-        ],
-        featured: false
-    },
-    {
-        id: 4,
-        title: "Video Preview",
-        description: "Video showcase of upcoming content from Daelan's studio",
-        category: "Media",
-        thumbnail: "assets/video-showcase.mp4",
-        isVideoThumbnail: true,
-        fileSize: "45.1 MB",
-        dateCreated: "2026-09-23",
-        downloadLinks: [
-            { url: "assets/video-showcase.mp4", name: "video-showcase.mp4" }
-        ],
-        featured: false
-    },
-    {
-        id: 5,
-        title: "PDF Preview",
-        description: "Random PDF showcase",
-        category: "Documents",
-        thumbnail: null,
-        isVideoThumbnail: false,
-        fileSize: "45.1 MB",
-        dateCreated: "2026-09-23",
-        downloadLinks: [
-            { url: "assets/The reason behind my Free Product Key of MC Office 360, 2016 (PPXT PDF).pdf", name: "The reason behind my Free Product Key of MC Office 360, 2016 (PPXT PDF).pdf" }
-        ],
-        featured: false
+let items = [];
+
+async function loadItemsFromJson() {
+  try {
+    const res = await fetch("./items.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("Failed to load items.json");
+    items = await res.json();
+    if (typeof renderItems === "function") {
+      renderItems();
+    } else if (typeof displayItems === "function") {
+      displayItems(items);
     }
-];
+  } catch (err) {
+    console.error("Error loading items.json:", err);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadItemsFromJson);
 
 let currentSourceFilter = "all";
 let currentCategoryFilter = "all";
