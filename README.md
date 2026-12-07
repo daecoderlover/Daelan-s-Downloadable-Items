@@ -22,10 +22,18 @@ Every file is checked by me before publishing:
 
 ---
 
-## 🔗 Visit My Site
-👉 **[Click Here - Daelan's Downloadable Website](https://daecoderlover.github.io/Daelan-s-Downloadable-Items/)**
+## Daelan's Downloadable Items
+→ **[Click Here - Daelan's Downloadable Items](https://daecoderlover.github.io/Daelan-s-Downloadable-Items/)**
 
 ---
+
+## Daelan's Downlladable Items: `CLI` 
+  - Download `dae.py` in my repo
+  - Copy this command to install the CLI
+    → **Termux**, **Linux**, **MacOS**
+    `git clone --depth 30 https://github.com && cd Daelan-s-Downloadable-Items && chmod +x dae.py && ln -sf "(pwd)/dae.py" "PREFIX/bin/dae" && dae`
+    → **CMD**, **Powershell**
+    `git clone --depth 30 https://github.com && cd Daelan-s-Downloadable-Items && python dae.py`
 
 ## 📤 Want to Submit Something?
 Go to  **Issues** or **Discusions** to submit files — read the rules, then send your files through Issues or Discussions!
