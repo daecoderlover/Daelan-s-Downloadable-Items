@@ -1,4 +1,4 @@
-const CACHE_NAME = "v1.5.0.15 (Beta)";
+const CACHE_NAME = "v1.5.0.16 (Beta)";
 const OFFLINE_CACHE = "daelan-offline-locals-v1";
 const CORE_ASSETS = [
   "./",
