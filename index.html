@@ -83,7 +83,7 @@
     // Device & Mode Detection
     window.addEventListener('DOMContentLoaded', () => {
       const ua = navigator.userAgent;
-      let os = "Unknown OS";
+      let os = "Linux";
       if (/android/i.test(ua)) os = "Android";
       else if (/iPad|iPhone|iPod/.test(ua)) os = "iOS";
       else if (/Win/.test(ua)) os = "Windows";
@@ -399,7 +399,7 @@
           <span>Install Daelan's Downloadable Items</span>
         </button>
 
-                <!-- Install Platform Picker Modal -->
+        <!-- Install Platform Picker Modal -->
         <div id="install-picker-modal" onclick="this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.82); backdrop-filter:blur(6px); z-index:9999; align-items:center; justify-content:center; padding:16px;">
           <div onclick="event.stopPropagation()" style="background:#0F172A; border:1px solid rgba(255,255,255,0.14); border-radius:16px; width:100%; max-width:380px; padding:20px; text-align:left; box-shadow:0 20px 40px rgba(0,0,0,0.65);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -485,6 +485,184 @@
             </div>
           </div>
         </div>
+<!-- Daelan's Downloadable Items CLI Button & Copy Menu -->
+<style>
+  .cli-menu-wrapper {
+    position: relative;
+    display: inline-block;
+    margin-top: 10px;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .cli-toggle-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #0F172A;
+    color: #38BDF8;
+    border: 1px solid #38BDF8;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .cli-toggle-btn:hover {
+    background: #1E293B;
+  }
+
+  .cli-toggle-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+
+  .cli-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #0F172A;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    padding: 8px;
+    z-index: 50;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    text-align: left;
+  }
+
+  .cli-dropdown-menu.open {
+    display: block;
+  }
+
+  .cli-menu-header {
+    font-size: 11px;
+    color: #94A3B8;
+    padding: 4px 10px 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .cli-option-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #F8FAFC;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .cli-option-btn + .cli-option-btn {
+    margin-top: 6px;
+  }
+
+  .cli-option-btn:hover {
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .cli-copy-status {
+    font-size: 12px;
+    color: #38BDF8;
+    font-weight: 600;
+  }
+
+  .cli-copy-status.copied {
+    color: #4ADE80;
+  }
+</style>
+
+<div class="cli-menu-wrapper">
+  <button id="cli-menu-toggle" class="cli-toggle-btn" type="button">
+    <svg class="cli-toggle-icon" xmlns="http://w3.org" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M7.5 3.375c0-1.036.84-1.875 1.875-1.875h.375a3.75 3.75 0 0 1 3.75 3.75v1.875C13.5 8.161 14.34 9 15.375 9h1.875A3.75 3.75 0 0 1 21 12.75v3.375C21 17.16 20.16 18 19.125 18h-9.75A1.875 1.875 0 0 1 7.5 16.125V3.375Z" />
+      <path d="M15 5.25a5.23 5.23 0 0 0-1.279-3.434 9.768 9.768 0 0 1 6.963 6.963A5.23 5.23 0 0 0 17.25 7.5h-1.875A.375.375 0 0 1 15 7.125V5.25ZM4.875 6H6v10.125A3.375 3.375 0 0 0 9.375 19.5H16.5v1.125c0 1.035-.84 1.875-1.875 1.875h-9.75A1.875 1.875 0 0 1 3 20.625V7.875C3 6.839 3.84 6 4.875 6Z" />
+    </svg>
+    <span>Daelan's Downloadable Items CLI</span>
+  </button>
+
+  <div id="cli-dropdown-menu" class="cli-dropdown-menu">
+    <div class="cli-menu-header">Copy Install Command</div>
+
+    <button class="cli-option-btn" type="button" data-cli-platform="win">
+      <span>CMD / PowerShell</span>
+      <span class="cli-copy-status">Copy</span>
+    </button>
+
+    <button class="cli-option-btn" type="button" data-cli-platform="unix">
+      <span>Linux / Termux / macOS</span>
+      <span class="cli-copy-status">Copy</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const REPO_URL = "https://github.com";
+    const CLI_COMMANDS = {
+      win: `git clone --depth 30 ${REPO_URL} && cd Daelan-s-Downloadable-Items && python dae.py`,
+      unix: `git clone --depth 30 ${REPO_URL} && cd Daelan-s-Downloadable-Items && chmod +x dae.py && ln -sf "$(pwd)/dae.py" "$PREFIX/bin/dae" && dae`
+    };
+
+    const toggleBtn = document.getElementById("cli-menu-toggle");
+    const menu = document.getElementById("cli-dropdown-menu");
+
+    if (!toggleBtn || !menu) return;
+
+    toggleBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      menu.classList.toggle("open");
+    });
+
+    menu.addEventListener("click", (event) => {
+      event.stopPropagation();
+    });
+
+    document.addEventListener("click", () => {
+      menu.classList.remove("open");
+    });
+
+    menu.querySelectorAll(".cli-option-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const platform = btn.getAttribute("data-cli-platform");
+        const textToCopy = CLI_COMMANDS[platform];
+        if (!textToCopy) return;
+
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+        } catch {
+          const temp = document.createElement("textarea");
+          temp.value = textToCopy;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        }
+
+        const badge = btn.querySelector(".cli-copy-status");
+        if (badge) {
+          badge.textContent = "Copied";
+          badge.classList.add("copied");
+          setTimeout(() => {
+            badge.textContent = "Copy";
+            badge.classList.remove("copied");
+          }, 2000);
+        }
+      });
+    });
+  })();
+</script>
         <div id="app-quick-actions" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:16px 0 24px;">
   <!-- Refresh: Hidden before install, appears ONLY when installed (APK / PWA / IPK) -->
   <button id="btn-installed-refresh" type="button" onclick="customRefreshApp(this)" style="display:none; align-items:center; gap:6px; padding:7px 14px; font-size:12px; font-weight:600; color:#E2E8F0; background:#1E293B; border:1px solid rgba(255,255,255,0.15); border-radius:8px; cursor:pointer;">
