@@ -33,17 +33,19 @@ async function loadItemsFromJson() {
     const res = await fetch("./items.json", { cache: "no-store" });
     if (!res.ok) throw new Error("Failed to load items.json");
     items = await res.json();
-    if (typeof renderItems === "function") {
-      renderItems();
-    } else if (typeof displayItems === "function") {
-      displayItems(items);
+    if (typeof applyFiltersAndRender === "function") {
+      applyFiltersAndRender();
     }
   } catch (err) {
     console.error("Error loading items.json:", err);
   }
 }
 
-document.addEventListener("DOMContentLoaded", loadItemsFromJson);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", loadItemsFromJson);
+} else {
+  loadItemsFromJson();
+}
 
 let currentSourceFilter = "all";
 let currentCategoryFilter = "all";
@@ -393,8 +395,8 @@ function removeFromLocals(itemId) {
 }
 
 applyFiltersAndRender();
-console.log("✅ Daelan's Downloadable Website loaded!");
-console.log("🛡️ Safety active — script/program files blocked");
+console.log("Daelan's Downloadable Website loaded!");
+console.log("Safety active — script/program files blocked");
 
 function toggleCategorySubmenu(event, groupKey) {
     event.stopPropagation();
