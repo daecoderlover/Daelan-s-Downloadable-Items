@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+q#!/usr/bin/env python3
 import sys
 import os
 import json
@@ -178,7 +178,7 @@ def cmd_pkg_install(target):
         print(f"{RED}[Error] Unknown package '{target}'. Try: pkg install dae or pkg update dae{RESET}")
         return
     self_path = os.path.realpath(__file__)
-    print(f"{GREEN}[Success] Installing latest dae.py from repository -> {self_path}{RESET}")
+    print(f"{GREEN}[Success] Updating dae.py & syncing {REPO_DIR}{RESET}")
     try:
         fetch_with_progress(GITHUB_RAW + "dae.py", save_to=self_path, label="dae.py")
         if os.name != "nt":
