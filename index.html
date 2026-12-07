@@ -487,50 +487,121 @@
         </div>
 <!-- Daelan's Downloadable Items CLI Button & Copy Menu -->
 <style>
-.install-picker-modal,
+#custom-install-picker-button,
+.custom-install-picker-button,
+.cli-menu-wrapper {
+  width: 100% !important;
+  max-width: 380px !important;
+}
+
+.cli-menu-wrapper {
+  position: relative;
+  display: inline-block;
+  margin-top: 10px;
+}
+
+.cli-toggle-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0F172A;
+  color: #38BDF8;
+  border: 1px solid #38BDF8;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cli-toggle-btn:hover {
+  background: #1E293B;
+}
+
+.cli-toggle-icon {
+  width: 17px !important;
+  height: 17px !important;
+  flex-shrink: 0;
+}
+
+.cli-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #0F172A;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 12px;
+  padding: 8px;
+  z-index: 50;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  text-align: left;
+}
+
+.cli-dropdown-menu.open {
+  display: block;
+}
+
+.cli-menu-header {
+  font-size: 11px;
+  color: #94A3B8;
+  padding: 4px 10px 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cli-option-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #F8FAFC;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cli-option-btn + .cli-option-btn {
+  margin-top: 6px;
+}
+
+.cli-option-btn:hover {
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.cli-copy-status {
+  font-size: 12px;
+  color: #38BDF8;
+  font-weight: 600;
+}
+
+.cli-copy-status.copied {
+  color: #4ADE80;
+}
+
+@media (min-width: 768px) {
+  button[onclick*="install-picker-modal"],
   .cli-menu-wrapper {
-    width: 100% !important;
-    max-width: 380px !important;
+    width: 240px !important;
+    max-width: 240px !important;
+    margin: 16px 6px 0 !important;
+    vertical-align: top;
   }
 
-  .cli-menu-wrapper {
-    position: relative;
-    display: inline-block;
-    margin-top: 10px;
-  }
-
+  button[onclick*="install-picker-modal"],
   .cli-toggle-btn {
-    width: 100%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: #0F172A;
-    color: #38BDF8;
-    border: 1px solid #38BDF8;
-    padding: 12px 22px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 15px;
-    cursor: pointer;
-    transition: background 0.2s ease;
+    padding: 12px 12px !important;
+    font-size: 13px !important;
   }
-
-  @media (min-width: 768px) {
-    .your-old-class,
-    .cli-menu-wrapper {
-      width: 240px !important;
-      max-width: 240px !important;
-      margin: 16px 6px 0 !important;
-      vertical-align: top;
-    }
-
-    .your-old-class,
-    .cli-toggle-btn {
-      padding: 12px 12px !important;
-      font-size: 13px !important;
-    }
-  }
+}
 </style>
 
 <div class="cli-menu-wrapper">
