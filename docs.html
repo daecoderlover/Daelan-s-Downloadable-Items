@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daelan's Downloadable Items Docs</title>
+  <link rel="icon" type="image/png" href="gem192.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B1120; color: #E2E8F0; line-height: 1.6; }
+    header { position: sticky; top: 0; z-index: 40; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: #F8FAFC; }
+    .brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+    .btn-home { background: rgba(255, 255, 255, 0.06); color: #E2E8F0; border-color: rgba(255, 255, 255, 0.12); }
+    .btn-github { background: #2563EB; color: #FFFFFF; }
+    .layout { max-width: 960px; margin: 0 auto; padding: 24px 18px 60px; display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+    aside { position: sticky; top: 74px; align-self: start; background: #0F172A; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px; }
+    aside h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94A3B8; margin-bottom: 10px; }
+    aside a { display: block; color: #CBD5E1; text-decoration: none; font-size: 13.5px; padding: 7px 10px; border-radius: 7px; margin-bottom: 4px; }
+    aside a:hover { background: rgba(56, 189, 248, 0.12); color: #38BDF8; }
+    section { background: #0F172A; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+    h1 { font-size: 24px; color: #F8FAFC; margin-bottom: 8px; }
+    h2 { font-size: 18px; color: #38BDF8; margin-bottom: 12px; }
+    p, li { font-size: 14px; color: #CBD5E1; }
+    ul { padding-left: 20px; margin-top: 8px; }
+    li { margin-bottom: 6px; }
+    pre { background: #020617; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 12.5px; color: #38BDF8; margin: 10px 0; }
+    .badge { display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38BDF8; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 6px; }
+    details { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+    summary { font-weight: 600; font-size: 14px; color: #F8FAFC; cursor: pointer; }
+    details p { margin-top: 8px; }
+    @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } aside { position: static; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="gem192.png" alt="Logo" />
+      <span>Daelan's Downloadable Items Docs</span>
+    </div>
+    <div class="nav-actions">
+      <a class="btn btn-home" href="./index.html">Back to Store</a>
+      <a class="btn btn-github" href="https://github.com" target="_blank" rel="noopener">
+        <span>GitHub Repository</span>
+        <svg xmlns="http://w3.org" viewBox="0 0 20 20" fill="currentColor" style="width:14px;height:14px;"><path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75v-4a.75.75 0 0 1 1.5 0v4A2.25 2.25 0 0 1 12.75 17h-8.5A2.25 2.25 0 0 1 2 14.75v-8.5A2.25 2.25 0 0 1 4.25 4h5a.75.75 0 0 1 0 1.5h-5Z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M6.194 12.753a.75.75 0 0 0 1.06.053L16.5 4.44v2.81a.75.75 0 0 0 1.5 0v-4.5a.75.75 0 0 0-.75-.75h-4.5a.75.75 0 0 0 0 1.5h2.553l-9.056 8.194a.75.75 0 0 0-.053 1.06Z" clip-rule="evenodd" /></svg>
+      </a>
+    </div>
+  </header>
+  <div class="layout">
+    <aside>
+      <h3>Documentation</h3>
+      <a href="#overview">Overview</a>
+      <a href="#how-to-use">How to Use (Web/App & CLI)</a>
+      <a href="#bug-fixes">Bug Fixes & Changelog</a>
+      <a href="#qa">Q&amp;A</a>
+    </aside>
+
+    <main>
+      <section id="overview">
+        <h1>Daelan's Downloadable Items Docs</h1>
+        <p>Official guide for the web storefront (v1.5.0.15 Beta) and the cross-platform Python terminal client (<code>dae</code> CLI v0.0.2 Beta).</p>
+      </section>
+
+      <section id="how-to-use">
+        <h2>How to Use (Web &amp; CLI)</h2>
+        <p><strong>1. Web Storefront:</strong> Search, filter by category, save items to Local (Offline) cache, or upload files up to 100 MB.</p>
+        <p style="margin-top:10px;"><strong>2. CLI Setup (Linux / Termux / macOS):</strong></p>
+        <pre>git clone --depth 30 https://github.com/daecoderlover/Daelan-s-Downloadable-Items &amp;&amp; cd Daelan-s-Downloadable-Items &amp;&amp; chmod +x dae.py &amp;&amp; ln -sf "$(pwd)/dae.py" "$PREFIX/bin/dae" &amp;&amp; dae</pre>
+        <p><strong>3. CLI Setup (Windows CMD / PowerShell):</strong></p>
+        <pre>git clone --depth 30 https://github.com/daecoderlover/Daelan-s-Downloadable-Items &amp;&amp; cd Daelan-s-Downloadable-Items &amp;&amp; python dae.py</pre>
+        <ul>
+          <li><code>download &lt;id&gt;</code> — Downloads an item by numeric ID from <code>items.json</code> into your device's Downloads folder.</li>
+          <li><code>upload &lt;file_path&gt;</code> — Sends a file (up to 100 MB) to the <code>files_for_download</code> review branch.</li>
+          <li><code>install &lt;apk|pwa|exe|ipk|msi&gt;</code> — Fetches and opens the installer for your platform.</li>
+          <li><code>pkg update dae</code> — Pulls the latest <code>dae.py</code> and <code>items.json</code> updates.</li>
+          <li><code>dae docs</code> — Prints this full documentation right inside your terminal.</li>
+        </ul>
+      </section>
+
+      <section id="bug-fixes">
+        <h2>Bug Fixes &amp; Changelog</h2>
+        <ul>
+          <li><span class="badge">v1.5.0.15</span> Migrated catalog from hardcoded <code>script.js</code> array to external <code>items.json</code> with offline service worker caching.</li>
+          <li><span class="badge">v0.0.2 CLI</span> Added interactive <code>D:</code> terminal shell across Termux, CMD, PowerShell, and macOS.</li>
+          <li><span class="badge">Fix</span> Fixed JSON key quoting in <code>items.json</code> and CRLF line endings for Termux execution.</li>
+          <li><span class="badge">Fix</span> Blocked unsafe executable extensions (<code>.exe</code>, <code>.bat</code>, <code>.scr</code>, <code>.vbs</code>) from unverified web uploads.</li>
+        </ul>
+      </section>
+
+      <section id="qa">
+        <h2>Frequently Asked Questions (Q&amp;A)</h2>
+        <details open>
+          <summary>Where do CLI downloads get saved?</summary>
+          <p>On Android Termux, files save directly to <code>/sdcard/Download</code>. On Windows, macOS, and Linux, files save to your user <code>Downloads</code> folder.</p>
+        </details>
+        <details>
+          <summary>Why don't my uploaded files appear on the site immediately?</summary>
+          <p>All uploads go to the <code>files_for_download</code> branch first for safety review before being added to <code>items.json</code>, daecoderlover, daelan-bot and github-actions scan the files in files_for_downloads</p>
+        </details>
+        <details>
+          <summary>How do I update the CLI after new releases?</summary>
+          <p>Type <code>dae</code> to open the <code>D:</code> prompt, then run <code>pkg update dae</code>.</p>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll('aside a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+  </script> 
+</body>
+</html>
