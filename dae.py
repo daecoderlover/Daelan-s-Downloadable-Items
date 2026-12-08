@@ -186,6 +186,7 @@ def run_line(tokens):
         cmd_install(tokens[1])
     elif cmd == "pkg" and len(tokens) >= 3 and tokens[1].lower() in ("install", "update") and tokens[2].lower() == "dae":
         subprocess.run(["git", "-C", REPO_DIR, "pull"], check=False)
+    elif cmd == "docs": cmd_docs()
     else:
         print("Commands: upload <path> | download <id> | install <apk|pwa|exe|ipk|msi> | pkg update dae | exit")
     return True
