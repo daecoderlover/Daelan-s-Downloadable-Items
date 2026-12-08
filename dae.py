@@ -138,6 +138,35 @@ def cmd_download(item_id_str):
     except Exception as e:
         print(f"\n{RED}[Failed] {e}{RESET}")
 
+def cmd_docs():
+    print("""============================================================
+DAELAN'S DOWNLOADABLE ITEMS DOCS (v1.5.0.15 / CLI v0.0.2)
+============================================================
+GitHub Repository: https://github.com
+Live Storefront:   https://github.io
+
+[HOW TO USE]
+- download <id>                  Download item from items.json to device Downloads
+- upload <file_path>             Upload file (max 100 MB) to files_for_download
+- install <apk|pwa|exe|ipk|msi>  Install app package to your device
+- pkg update dae                 Sync latest dae.py & items.json from GitHub
+- docs                           Print this documentation in terminal
+- exit                           Exit D: prompt
+
+[BUG FIXES & CHANGELOG]
+* v1.5.0.15: Moved item catalog to items.json with offline Service Worker caching.
+* v0.0.2 CLI: Added interactive D: shell for Termux, CMD, PowerShell, and macOS.
+* Fix: Validated items.json key quoting & stripped Windows CRLF for Termux.
+* Fix: Added safety filter blocking unverified executable uploads on web.
+
+[Q&A]
+Q: Where do downloads go?
+A: /sdcard/Download on Android Termux, or your ~/Downloads folder on PC/Mac.
+
+Q: Why isn't my upload live right away?
+A: Uploads go to the files_for_download branch for review before items.json.
+============================================================""")
+
 def run_line(tokens):
     if not tokens:
         return True
