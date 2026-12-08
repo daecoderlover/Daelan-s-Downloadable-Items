@@ -1,10 +1,11 @@
-const CACHE_NAME = "v1.5.3 (Beta)";
+const CACHE_NAME = "v1.5.4 (Beta)";
 const OFFLINE_CACHE = "daelan-offline-locals-v1";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
+  "./dae.py",
   "./items.json",
   "./loader-hook.js",
   "./download.html",
