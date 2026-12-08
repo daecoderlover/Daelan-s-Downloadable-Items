@@ -1,4 +1,4 @@
-const CACHE_NAME = "v1.5.1.2 (Beta)";
+const CACHE_NAME = "v1.5.2 (Beta)";
 const OFFLINE_CACHE = "daelan-offline-locals-v1";
 const CORE_ASSETS = [
   "./",
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   "./items.json",
   "./loader-hook.js",
   "./download.html",
+  "./docs.html",
   "./manifest.json",
   "./gem192.png",
   "./Daelan_0_web/assets/cordova.png",
