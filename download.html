@@ -99,18 +99,22 @@
   <script src="script.js"></script>
   <script src="loader-hook.js"></script>
 
-        <script>
+    <script>
     const platformImg = document.getElementById("platformImg");
     if (navigator.userAgent.includes("Windows")) {
       platformImg.src = "Daelan_0_web/assets/webview.png";
     }
 
+    (async () => {
     const params = new URLSearchParams(window.location.search);
     const itemId = Number(params.get("id"));
 
     // Read 'items' directly from script.js
+    if (!items.length) {
+    items = await (await fetch("./items.json")).json();
+    }
     const selectedItem = items.find(item => Number(item.id) === itemId);
-
+  
     const titleEl = document.getElementById("itemTitle");
     const fill = document.getElementById("progressFill");
     const percentText = document.getElementById("percentText");
@@ -146,7 +150,7 @@
           return;
         }
 
-                 // 1. Check hidden App Data storage (daelan-offline-locals-v1) first—even when data is ON!
+      // 1. Check hidden App Data storage (daelan-offline-locals-v1) first—even when data is ON!
       try {
         const savedBlob = window.DaelanOfflineStorage
           ? await window.DaelanOfflineStorage.getSavedBlob(safeLinks[0])
@@ -206,6 +210,7 @@
            }
          }, 1400);
     }
-        </script>
+  })();
+  </script>
 </body>
 </html>
