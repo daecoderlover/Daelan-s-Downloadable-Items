@@ -138,57 +138,7 @@ def cmd_download(item_id_str):
     except Exception as e:
         print(f"\n{RED}[Failed] {e}{RESET}")
 
-def cmd_install(pkg_type):
-    pkg = pkg_type.lower().strip()
-    if pkg in ("web_pwa", "pwa"):
-        print(f"{GREEN}[Success] Launching PWA installer: {PWA_URL}{RESET}")
-        for pct in (25, 60, 100):
-            render_blue_bar("Opening Daelan PWA", pct)
-            time.sleep(0.15)
-        if shutil.which("termux-open-url"):
-            subprocess.run(["termux-open-url", PWA_URL], check=False)
-        elif os.name == "nt":
-            os.startfile(PWA_URL)
-        return
-
-    package_files = {
-        "apk": "DaelansDownloads.apk",
-        "exe": "DaelansDownloads.exe",
-        "msi": "DaelansDownloads.msi",
-        "ipk": "DaelansDownloads.ipk"
-    }
-    if pkg not in package_files:
-        print(f"{RED}[Error] Invalid package choice. Use: apk, web_pwa, pwa, exe, ipk, msi{RESET}")
-        return
-
-    target_file = package_files[pkg]
-    dest = os.path.join(DOWNLOAD_DIR, target_file)
-    print(f"{GREEN}[Success] Installing {target_file} -> {dest}{RESET}")
-    try:
-        fetch_with_progress(GITHUB_RAW + target_file, save_to=dest, label=target_file)
-        if pkg == "apk" and shutil.which("termux-open"):
-            subprocess.run(["termux-open", dest], check=False)
-        elif pkg in ("exe", "msi") and os.name == "nt":
-            os.startfile(dest)
-    except Exception as e:
-        print(f"\n{RED}[Not Available Yet] {e}{RESET}")
-
-def cmd_pkg_install(target):
-    if target.lower().strip() != "dae":
-        print(f"{RED}[Error] Unknown package '{target}'. Try: pkg install dae or pkg update dae{RESET}")
-        return
-    self_path = os.path.realpath(__file__)
-    print(f"{GREEN}[Success] Updating dae.py & syncing {REPO_DIR}{RESET}")
-    try:
-        fetch_with_progress(GITHUB_RAW + "dae.py", save_to=self_path, label="dae.py")
-        if os.name != "nt":
-            os.chmod(self_path, 0o755)
-        if os.path.isdir(os.path.join(REPO_DIR, ".git")):
-            subprocess.run(["git", "-C", REPO_DIR, "pull"], check=False)
-    except Exception as e:
-        print(f"\n{RED}[Failed] {e}{RESET}")
-
-def execute_command(tokens):
+def run_line(tokens):
     if not tokens:
         return True
     if tokens[0].lower() == "dae":
@@ -199,45 +149,33 @@ def execute_command(tokens):
     cmd = tokens[0].lower()
     if cmd in ("exit", "quit"):
         return False
-    elif cmd in ("clear", "cls"):
-        os.system("cls" if os.name == "nt" else "clear")
-    elif cmd == "help":
-        print("Commands: upload <path> | download <id> | install <apk|web_pwa|pwa|exe|ipk|msi> | pkg update dae | exit")
     elif cmd == "upload" and len(tokens) >= 2:
         cmd_upload(" ".join(tokens[1:]))
     elif cmd == "download" and len(tokens) >= 2:
         cmd_download(tokens[1])
     elif cmd == "install" and len(tokens) >= 2:
         cmd_install(tokens[1])
-    elif cmd == "pkg" and len(tokens) >= 3 and tokens[1].lower() in ("install", "update"):
-        cmd_pkg_install(tokens[2])
+    elif cmd == "pkg" and len(tokens) >= 3 and tokens[1].lower() in ("install", "update") and tokens[2].lower() == "dae":
+        subprocess.run(["git", "-C", REPO_DIR, "pull"], check=False)
     else:
-        print(f"{RED}[Error] Invalid command. Type 'help' for commands.{RESET}")
+        print("Commands: upload <path> | download <id> | install <apk|pwa|exe|ipk|msi> | pkg update dae | exit")
     return True
 
-def start_shell(standalone=False):
+def main():
+    if len(sys.argv) > 1:
+        run_line(sys.argv[1:])
+        return
+
     if os.path.isdir(REPO_DIR):
         os.chdir(REPO_DIR)
-    if standalone:
-        os.system("cls" if os.name == "nt" else "clear")
     print("Daelan's Downloadable Items Beta v0.0.2 (Using items.json v1.5.0.15 (Beta))")
     while True:
         try:
             raw = input("D: ").strip()
         except (EOFError, KeyboardInterrupt):
-            print()
             break
-        if not execute_command(raw.split()):
+        if not run_line(raw.split()):
             break
-
-def main():
-    args = sys.argv[1:]
-    if not args:
-        start_shell(standalone=False)
-    elif args == ["--standalone"]:
-        start_shell(standalone=True)
-    else:
-        execute_command(args)
 
 if __name__ == "__main__":
     main()
