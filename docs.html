@@ -83,7 +83,7 @@
       <section id="bug-fixes">
         <h2>Bug Fixes &amp; Changelog</h2>
         <ul>
-          <li><span class="badge">v1.5.0.15</span> Migrated catalog from hardcoded <code>script.js</code> array to external <code>items.json</code> with offline service worker caching.</li>
+          <li><span class="badge">v1.5.5 (Beta) & 1.5.6 (Beta)</span> Fixed <code>docs.html</code> to prevent zooming on phones and fixed UI in desktop and mobile view and added more Q&A that will likely be asked</li>
           <li><span class="badge">v0.0.2 CLI</span> Added interactive <code>D:</code> terminal shell across Termux, CMD, PowerShell, and macOS.</li>
           <li><span class="badge">Fix</span> Fixed JSON key quoting in <code>items.json</code> and CRLF line endings for Termux execution.</li>
           <li><span class="badge">Fix</span> Blocked unsafe executable extensions (<code>.exe</code>, <code>.bat</code>, <code>.scr</code>, <code>.vbs</code>) from unverified web uploads.</li>
@@ -92,7 +92,7 @@
 
       <section id="qa">
         <h2>Frequently Asked Questions (Q&amp;A)</h2>
-        <details open>
+        <details>
           <summary>Where do CLI downloads get saved?</summary>
           <p>On Android Termux, files save directly to <code>/sdcard/Download</code>. On Windows, macOS, and Linux, files save to your user <code>Downloads</code> folder.</p>
         </details>
@@ -103,6 +103,10 @@
         <details>
           <summary>How do I update the CLI after new releases?</summary>
           <p>Type <code>dae</code> to open the <code>D:</code> prompt, then run <code>pkg update dae</code>.</p>
+        </details>
+        <details>
+          <summary>What if you uploaded a file that violates the terms of service, inappropriately or maliciously?</summary>
+          <p>File will not be in public page and that file will be deleted from files_for_download branch and if accounts are introduced to Daelan's Downloadable Items, that account will be blocked from uploading ever again, please do not upload these kinds of files.</p>
         </details>
       </section>
     </main>
