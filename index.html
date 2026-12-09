@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="google-site-verification" content="og6FeBb6OchdvgFyNtK5Zou97V8IQocQrxjziH6Pafs" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="app-version" content="v1.5.7 (Beta)">
 
     <title>Daelan's Downloadable Items</title>
     <link rel="stylesheet" href="style.css">
@@ -12,16 +13,71 @@
     <link rel="manifest" href="./manifest.json">
 
     <script>
-    if ('serviceWorker' in navigator) {
-      // 1. Show last saved version immediately while checking
-      const savedVersion = localStorage.getItem('app-debug-version');
-      if (savedVersion) {
-        window.addEventListener('DOMContentLoaded', () => {
-          const verEl = document.getElementById('debug-version');
-          if (verEl) verEl.innerText = savedVersion;
-        });
-      }
+    const APP_VERSION = document.querySelector('meta[name="app-version"]').content;
+    let serviceWorkerVersion = null;
+    let cachedVersions = [];
+    let selectedVersion = null;
+    let hasVersionDetails = false;
 
+    function isBetaVersion(version) {
+      return typeof version === 'string' && version.includes('(Beta)');
+    }
+
+    function updateBetaWarning() {
+      const notice = document.getElementById('beta-warning');
+      const rollbackControls = document.getElementById('beta-rollback-controls');
+      const versionSelect = document.getElementById('beta-rollback-version');
+      if (!notice) return;
+
+      notice.hidden = !(
+        isBetaVersion(APP_VERSION) ||
+        isBetaVersion(serviceWorkerVersion)
+      );
+
+      const canRollback = isBetaVersion(serviceWorkerVersion) &&
+        hasVersionDetails &&
+        cachedVersions.some(version => version !== serviceWorkerVersion);
+      if (rollbackControls) rollbackControls.hidden = !canRollback;
+      if (versionSelect && canRollback) {
+        versionSelect.replaceChildren();
+        const currentOption = document.createElement('option');
+        currentOption.value = serviceWorkerVersion;
+        currentOption.textContent = `Use current version (${serviceWorkerVersion})`;
+        versionSelect.appendChild(currentOption);
+
+        cachedVersions
+          .filter(version => version !== serviceWorkerVersion)
+          .forEach(version => {
+            const option = document.createElement('option');
+            option.value = version;
+            option.textContent = `Restore ${version}`;
+            versionSelect.appendChild(option);
+          });
+        versionSelect.value = selectedVersion || serviceWorkerVersion;
+      }
+    }
+
+    async function selectBetaRollback(version) {
+      if (!('serviceWorker' in navigator)) return;
+      let registration;
+      try {
+        registration = await navigator.serviceWorker.getRegistration();
+      } catch (error) {
+        console.error('Unable to access the service worker registration:', error);
+        window.alert('Unable to access the service worker to restore a cached version.');
+        return;
+      }
+      const worker = navigator.serviceWorker && navigator.serviceWorker.controller;
+      const targetWorker = worker || (registration && registration.active);
+      if (!targetWorker || !isBetaVersion(serviceWorkerVersion)) {
+        window.alert('A beta service worker is not available to restore a cached version.');
+        updateBetaWarning();
+        return;
+      }
+      targetWorker.postMessage({ type: 'SELECT_ROLLBACK_VERSION', version });
+    }
+
+    if ('serviceWorker' in navigator) {
       // Helper to ask the active Service Worker for its exact CACHE_NAME
       function syncVersionFromSW(worker) {
         if (!worker) return;
@@ -29,7 +85,7 @@
       }
 
       // 2. Register Service Worker and track state changes live
-      navigator.serviceWorker.register('./sw.js?update=' + Date.now())
+      navigator.serviceWorker.register('./sw.js')
         .then((registration) => {
           const statusEl = document.getElementById('debug-status');
 
@@ -70,18 +126,44 @@
           }
         });
 
-      // 3. Receive version reply from sw.js and lock it in localStorage
+      // 3. Keep the beta notice and rollback choices in sync with the active worker
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data && event.data.type === 'VERSION_UPDATE') {
           const verEl = document.getElementById('debug-version');
           if (verEl) verEl.innerText = event.data.version;
-          localStorage.setItem('app-debug-version', event.data.version);
+          serviceWorkerVersion = event.data.version;
+          if (Array.isArray(event.data.cachedVersions)) {
+            cachedVersions = event.data.cachedVersions;
+            selectedVersion = event.data.selectedVersion || null;
+            hasVersionDetails = true;
+          }
+          updateBetaWarning();
+        }
+
+        if (event.data && event.data.type === 'ROLLBACK_UPDATED') {
+          window.location.reload();
+        }
+
+        if (event.data && event.data.type === 'ROLLBACK_FAILED') {
+          window.alert('The selected cached version is no longer available.');
+          selectedVersion = null;
+          updateBetaWarning();
         }
       });
     }
 
     // Device & Mode Detection
     window.addEventListener('DOMContentLoaded', () => {
+      const versionEl = document.getElementById('debug-version');
+      if (versionEl && !serviceWorkerVersion) versionEl.innerText = APP_VERSION;
+      updateBetaWarning();
+      const rollbackSelect = document.getElementById('beta-rollback-version');
+      if (rollbackSelect) {
+        rollbackSelect.addEventListener('change', () => {
+          selectBetaRollback(rollbackSelect.value);
+        });
+      }
+
       const ua = navigator.userAgent;
       let os = "Linux";
       if (/android/i.test(ua)) os = "Android";
@@ -277,6 +359,14 @@
             </div>
         </div>
     </nav>
+
+    <aside id="beta-warning" class="beta-warning" hidden role="status" aria-live="polite">
+      <span><strong>Beta warning:</strong> This app or service worker is a beta build.</span>
+      <label id="beta-rollback-controls" class="beta-rollback-controls" hidden>
+        Restore a cached version:
+        <select id="beta-rollback-version" aria-label="Restore a cached app version"></select>
+      </label>
+    </aside>
 
     <!-- Upload Page View (Shares Top Navbar) -->
     <section id="upload-view" style="display:none; padding:32px 16px 60px; justify-content:center; align-items:center;">
@@ -812,7 +902,7 @@
     <!-- Floating Debug Info Panel -->
     <div id="debug-panel">
         [DEBUG] Status: <span id="debug-status" style="color: #ff9900;">Checking...</span><br>
-        [DEBUG] Version: <span id="debug-version" style="color: #fff;">v1.5.0.10 (Beta Server)</span><br>
+        [DEBUG] Version: <span id="debug-version" style="color: #fff;">Checking...</span><br>
         [DEBUG] Device: <span id="debug-device" style="color: #00d8ff;">Detecting...</span>
     </div>
 

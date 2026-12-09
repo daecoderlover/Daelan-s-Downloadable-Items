@@ -708,3 +708,37 @@ html, body {
     white-space: nowrap;
   }
 }
+
+.beta-warning {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    color: #FEF3C7;
+    background: #422006;
+    border-bottom: 1px solid #B45309;
+    font-size: 14px;
+}
+
+.beta-warning[hidden],
+.beta-rollback-controls[hidden] {
+    display: none;
+}
+
+.beta-rollback-controls {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.beta-rollback-controls select {
+    max-width: min(100%, 320px);
+    padding: 7px 10px;
+    color: var(--text-white);
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+}
