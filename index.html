@@ -18,6 +18,51 @@
     let cachedVersions = [];
     let selectedVersion = null;
     let hasVersionDetails = false;
+    let pendingDebugStatus = null;
+
+    function syncVersionFromSW(worker) {
+      if (!worker) return;
+      worker.postMessage({ type: 'GET_VERSION' });
+    }
+
+    function updateDebugStatus(text, color) {
+      const statusEl = document.getElementById('debug-status');
+      if (!statusEl) {
+        pendingDebugStatus = { text, color };
+        return;
+      }
+
+      pendingDebugStatus = null;
+      statusEl.textContent = text;
+      statusEl.style.color = color;
+    }
+
+    function observeServiceWorker(registration, worker, isUpdate) {
+      if (!worker || observedWorkers.has(worker)) return;
+      observedWorkers.add(worker);
+
+      const updateStatus = () => {
+        if (worker.state === 'installing') {
+          updateDebugStatus('Downloading...', '#33b5e5');
+        } else if (worker.state === 'installed') {
+          const label = registration.waiting === worker ? 'Update ready' : 'Installed';
+          updateDebugStatus(label, '#33b5e5');
+        } else if (worker.state === 'activating') {
+          updateDebugStatus('Activating...', '#33b5e5');
+        } else if (worker.state === 'activated') {
+          updateDebugStatus(isUpdate ? 'Updated Live!' : 'Running', '#00C851');
+          syncVersionFromSW(worker);
+        } else if (worker.state === 'redundant') {
+          updateDebugStatus(
+            registration.active ? 'Running' : 'Error',
+            registration.active ? '#00C851' : '#ff4444'
+          );
+        }
+      };
+
+      worker.addEventListener('statechange', updateStatus);
+      updateStatus();
+    }
 
     function isBetaVersion(version) {
       return typeof version === 'string' && version.includes('(Beta)');
@@ -77,53 +122,24 @@
       targetWorker.postMessage({ type: 'SELECT_ROLLBACK_VERSION', version });
     }
 
-    if ('serviceWorker' in navigator) {
-      // Helper to ask the active Service Worker for its exact CACHE_NAME
-      function syncVersionFromSW(worker) {
-        if (!worker) return;
-        worker.postMessage({ type: 'GET_VERSION' });
-      }
+    const observedWorkers = new WeakSet();
 
+    if ('serviceWorker' in navigator) {
       // 2. Register Service Worker and track state changes live
       navigator.serviceWorker.register('./sw.js')
         .then((registration) => {
-          const statusEl = document.getElementById('debug-status');
-
-          if (registration.active) {
-            if (statusEl) {
-              statusEl.innerText = "Running";
-              statusEl.style.color = "#00C851";
-            }
-            syncVersionFromSW(registration.active);
-          }
-
-          // Listen for new updates installing in the background
+          updateDebugStatus('Registered', '#33b5e5');
           registration.addEventListener('updatefound', () => {
-            const newWorker = registration.installing;
-            if (!newWorker) return;
-
-            if (statusEl) {
-              statusEl.innerText = "Downloading...";
-              statusEl.style.color = "#33b5e5";
-            }
-
-            newWorker.addEventListener('statechange', () => {
-              if (newWorker.state === 'activated') {
-                if (statusEl) {
-                  statusEl.innerText = "Updated Live!";
-                  statusEl.style.color = "#00ff00";
-                }
-                syncVersionFromSW(newWorker);
-              }
-            });
+            observeServiceWorker(registration, registration.installing, true);
           });
+
+          observeServiceWorker(registration, registration.active, false);
+          observeServiceWorker(registration, registration.installing, true);
+          observeServiceWorker(registration, registration.waiting, true);
         })
-        .catch(() => {
-          const statusEl = document.getElementById('debug-status');
-          if (statusEl) {
-            statusEl.innerText = "Error";
-            statusEl.style.color = "#ff4444";
-          }
+        .catch((error) => {
+          console.error('Service worker registration failed:', error);
+          updateDebugStatus('Error', '#ff4444');
         });
 
       // 3. Keep the beta notice and rollback choices in sync with the active worker
@@ -154,6 +170,10 @@
 
     // Device & Mode Detection
     window.addEventListener('DOMContentLoaded', () => {
+      if (pendingDebugStatus) {
+        updateDebugStatus(pendingDebugStatus.text, pendingDebugStatus.color);
+      }
+
       const versionEl = document.getElementById('debug-version');
       if (versionEl && !serviceWorkerVersion) versionEl.innerText = APP_VERSION;
       updateBetaWarning();
