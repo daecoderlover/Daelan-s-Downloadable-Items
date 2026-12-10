@@ -56,10 +56,10 @@ jobs:
 
           cordova create app_wrapper io.github.daecoderlover.daelansitems "DaelansDownloads"
           rm -rf app_wrapper/www/*
-          cp -r index.html download.html style.css script.js loader-hook.js sw.js manifest.json gem192.png gem512.png Daelan_0_web app_wrapper/www/ 2>/dev/null || true
+          cp -r index.html download.html style.css script.js loader-hook.js sw.js manifest.json download-icon192.png download-icon512.png.png Daelan_0_web app_wrapper/www/ 2>/dev/null || true
 
           
-          ICON_PATH=$(find . -maxdepth 3 -name "gem192.png" | head -n 1)
+          ICON_PATH=$(find . -maxdepth 3 -name "download-icon192.png" | head -n 1)
           if [ -n "$ICON_PATH" ]; then
             cp "$ICON_PATH" app_wrapper/icon.png
             ICON_TAG='<icon src="icon.png" />'

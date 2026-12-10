@@ -42,8 +42,8 @@ jobs:
 
           New-Item -ItemType Directory -Force -Path "win_wrapper" | Out-Null
 
-          # Convert gem512.png into a proper Windows .ico file for the EXE
-          $iconFile = Get-ChildItem -Path . -Filter "gem512.png" -Recurse -Depth 3 | Select-Object -First 1
+          # Convert download-icon512.png.png into a proper Windows .ico file for the EXE
+          $iconFile = Get-ChildItem -Path . -Filter "download-icon512.png.png" -Recurse -Depth 3 | Select-Object -First 1
           $iconProperty = ""
           if ($iconFile) {
             Add-Type -AssemblyName System.Drawing

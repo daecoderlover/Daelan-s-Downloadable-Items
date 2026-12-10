@@ -1,4 +1,4 @@
-const CACHE_NAME = "v1.5.8.1";
+const CACHE_NAME = "v1.5.8.2 (Beta)";
 const OFFLINE_CACHE = "daelan-offline-locals-v1";
 const ROLLBACK_CACHE = "daelan-beta-rollback-v1";
 const ROLLBACK_KEY = new URL("__daelan_beta_rollback__", self.registration.scope).href;
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   "./download.html",
   "./docs.html",
   "./manifest.json",
-  "./gem192.png",
+  "./download-icon192.png",
   "./Daelan_0_web/assets/cordova.png",
   "./Daelan_0_web/assets/webview.png"
 ];
