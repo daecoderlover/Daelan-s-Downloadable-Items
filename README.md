@@ -59,7 +59,7 @@ Free to use & share with credit given.
 # **Logos of Daelan's Downloadable Website**
 
 <p align="center">
-  <img src="gem192.png" alt="Daelan's Diamond Logo" width="192" />
+  <img src="download-icon192.png" alt="Daelan's Diamond Logo" width="192" />
 </p>
 
 ### **📦 Daelan's Downloadable Items Logo for** `Android/iOS`
@@ -67,7 +67,7 @@ Free to use & share with credit given.
 ---
 
 <p align="center">
-  <img src="gem512.png" alt="Daelan's Diamond Logo" width="512" />
+  <img src="download-icon512.png.png" alt="Daelan's Diamond Logo" width="512" />
 </p>
 
 ### 📦 Daelan's Downloadable Items Logo for `Windows/Linux/Mac`

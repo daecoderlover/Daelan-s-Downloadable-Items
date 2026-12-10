@@ -9,7 +9,7 @@
 
     <title>Daelan's Downloadable Items</title>
     <link rel="stylesheet" href="style.css">
-    <link class="icon" type="image/png" href="gem192.png">
+    <link class="icon" type="image/png" href="download-icon192.png">
     <link rel="manifest" href="./manifest.json">
 
     <script>
@@ -201,8 +201,8 @@
 <body>
   <!-- Startup Screen (Static Logos & Title + Smooth Blue Progress Bar) -->
   <div id="startup-screen" style="position:fixed; inset:0; background:#0B1120; color:#F8FAFC; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:99999; padding:24px; text-align:center;">
-    <!-- Center App Logo (gem192.png for Phone, gem512.png for Computer) -->
-    <img id="startup-main-logo" src="gem192.png" alt="Daelan's Downloadable Items" style="width:110px; height:110px; object-fit:contain; margin-bottom:14px;" />
+    <!-- Center App Logo (download-icon192.png for Phone, download-icon512.png.png for Computer) -->
+    <img id="startup-main-logo" src="download-icon192.png" alt="Daelan's Downloadable Items" style="width:110px; height:110px; object-fit:contain; margin-bottom:14px;" />
 
     <!-- App Title -->
     <div style="font-size:18px; font-weight:700; color:#F8FAFC; margin-bottom:14px;">
@@ -228,10 +228,10 @@
         const platformLogo = document.getElementById('startup-platform-logo');
 
         if (isDesktop) {
-          if (mainLogo) mainLogo.src = 'gem512.png';
+          if (mainLogo) mainLogo.src = 'download-icon512.png.png';
           if (platformLogo) platformLogo.src = 'Daelan_0_web/assets/webview.png';
         } else {
-          if (mainLogo) mainLogo.src = 'gem192.png';
+          if (mainLogo) mainLogo.src = 'download-icon192.png';
           if (platformLogo) platformLogo.src = 'Daelan_0_web/assets/cordova.png';
         }
 
@@ -337,7 +337,7 @@
                 </script>
             </div>
             <a href="#" class="logo" onclick="resetFilters()">
-                <img src="gem192.png" alt="Daelan's Diamond" class="logo-icon">
+                <img src="download-icon192.png" alt="Daelan's Diamond" class="logo-icon">
                 <div class="logo-text">
                     <span class="logo-name">Daelan's</span>
                     <span class="logo-tag">Downloadable Items</span>

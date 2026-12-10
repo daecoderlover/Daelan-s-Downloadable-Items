@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   "./download.html",
   "./docs.html",
   "./manifest.json",
-  "./gem192.png",
+  "./download-icon192.png",
   "./Daelan_0_web/assets/cordova.png",
   "./Daelan_0_web/assets/webview.png"
 ];
