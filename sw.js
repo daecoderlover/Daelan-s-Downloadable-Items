@@ -1,4 +1,4 @@
-const CACHE_NAME = "v1.5.8.3 (Beta)";
+const CACHE_NAME = "v1.5.8.5 (Beta)";
 const OFFLINE_CACHE = "daelan-offline-locals-v1";
 const ROLLBACK_CACHE = "daelan-beta-rollback-v1";
 const ROLLBACK_KEY = new URL("__daelan_beta_rollback__", self.registration.scope).href;
