@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="google-site-verification" content="og6FeBb6OchdvgFyNtK5Zou97V8IQocQrxjziH6Pafs" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="app-version" content="v1.5.8.6 (Beta)">
+    <meta name="app-version" content="v1.5.8.7 (Beta)">
 
     <title>Daelan's Downloadable Items</title>
     <link rel="stylesheet" href="style.css">
@@ -339,22 +339,23 @@
         const statusText = document.getElementById('startup-status-text');
         const screen = document.getElementById('startup-screen');
 
-        let pct = 0;
-        const step = setInterval(() => {
-          pct += 25;
-          if (pct > 100) pct = 100;
-          if (fill) fill.style.width = pct + '%';
-          if (percentText) percentText.textContent = pct + '%';
-          if (pct === 100 && statusText) statusText.textContent = 'Ready!';
+          setTimeout(() => {
+          let pct = 0;
+          const step = setInterval(() => {
+            pct += 25;
+            if (pct > 100) pct = 100;
+            if (fill) fill.style.width = pct + '%';
+            if (percentText) percentText.textContent = pct + '%';
+            if (pct === 100 && statusText) statusText.textContent = 'Ready!';
 
-          if (pct >= 100) {
-            clearInterval(step);
-            setTimeout(() => {
-              if (screen) screen.style.display = 'none';
-            }, 250);
-          }
-        }, 220);
-      })();
+            if (pct >= 100) {
+              clearInterval(step);
+              setTimeout(() => {
+                if (screen) screen.style.display = 'none';
+              }, 350);
+            }
+          }, 220);
+        }, 1300);
     </script>
   </div>
     <!-- Navigation -->
@@ -1012,7 +1013,7 @@
     <!-- Floating Debug Info Panel -->
     <div id="debug-panel">
         [DEBUG] Status: <span id="debug-status" style="color: #ff9900;">Checking...</span><br>
-        [DEBUG] Version: <span id="debug-version" style="color: #fff;">1.5.8.6 (Beta)</span><br>
+        [DEBUG] Version: <span id="debug-version" style="color: #fff;">1.5.8.7 (Beta)</span><br>
         [DEBUG] Device: <span id="debug-device" style="color: #00d8ff;">Detecting...</span>
     </div>
 
