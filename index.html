@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="google-site-verification" content="og6FeBb6OchdvgFyNtK5Zou97V8IQocQrxjziH6Pafs" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="app-version" content="v1.5.8.5 (Beta)">
+    <meta name="app-version" content="v1.5.8.6 (Beta)">
 
     <title>Daelan's Downloadable Items</title>
     <link rel="stylesheet" href="style.css">
@@ -199,6 +199,96 @@
     </script>
 </head>
 <body>
+<!-- DAECODERLOVER Intro Splash Screen -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+
+<style>
+  #daecoderlover-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    background: radial-gradient(circle at center, #0F172A 0%, #020617 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    text-align: center;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+
+  #daecoderlover-splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .dcl-profile-icon {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+    border: 2px solid rgba(56, 189, 248, 0.55);
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+    object-fit: cover;
+    animation: dclIconPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .dcl-brand-text {
+    font-family: 'Orbitron', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: clamp(24px, 6.5vw, 48px);
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #38BDF8 0%, #818CF8 50%, #4ADE80 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+    animation: dclPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .dcl-sub-bar {
+    width: min(220px, 60vw);
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38BDF8, #4ADE80);
+    animation: dclBar 0.9s ease-out both;
+  }
+
+  @keyframes dclIconPop {
+    from { opacity: 0; transform: scale(0.8); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes dclPop {
+    from { opacity: 0; transform: scale(0.92); letter-spacing: 0.24em; }
+    to   { opacity: 1; transform: scale(1); letter-spacing: 0.14em; }
+  }
+
+  @keyframes dclBar {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+</style>
+
+<div id="daecoderlover-splash">
+  <img class="dcl-profile-icon" src="download-icon192.png" alt="DAECODERLOVER" />
+  <div class="dcl-brand-text">DAECODERLOVER</div>
+  <div class="dcl-sub-bar"></div>
+</div>
+
+<script>
+  (function () {
+    const splash = document.getElementById('daecoderlover-splash');
+    if (!splash) return;
+    setTimeout(() => {
+      splash.classList.add('hide');
+      setTimeout(() => splash.remove(), 500);
+    }, 1100);
+  })();
+</script>
   <!-- Startup Screen (Static Logos & Title + Smooth Blue Progress Bar) -->
   <div id="startup-screen" style="position:fixed; inset:0; background:#0B1120; color:#F8FAFC; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:99999; padding:24px; text-align:center;">
     <!-- Center App Logo (download-icon192.png for Phone, download-icon512.png for Computer) -->
@@ -922,7 +1012,7 @@
     <!-- Floating Debug Info Panel -->
     <div id="debug-panel">
         [DEBUG] Status: <span id="debug-status" style="color: #ff9900;">Checking...</span><br>
-        [DEBUG] Version: <span id="debug-version" style="color: #fff;">1.5.8.5 (Beta)</span><br>
+        [DEBUG] Version: <span id="debug-version" style="color: #fff;">1.5.8.6 (Beta)</span><br>
         [DEBUG] Device: <span id="debug-device" style="color: #00d8ff;">Detecting...</span>
     </div>
 
