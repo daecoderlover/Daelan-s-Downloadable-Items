@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'Version Name (e.g., 1.3.9.9)
+        description: 'Version Name (e.g., 1.3.9.9)'
         required: true
         default: '1.3.9.9'
 
@@ -36,14 +36,13 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-
           $version = "${{ github.event.inputs.version_name }}"
           if ([string]::IsNullOrWhiteSpace($version)) { $version = "1.3.9.9" }
 
           New-Item -ItemType Directory -Force -Path "win_wrapper" | Out-Null
 
-          # Convert download-icon512.png.png into a proper Windows .ico file for the EXE
-          $iconFile = Get-ChildItem -Path . -Filter "download-icon512.png.png" -Recurse -Depth 3 | Select-Object -First 1
+          # Convert download-icon512.png into a proper Windows .ico file for the EXE
+          $iconFile = Get-ChildItem -Path . -Filter "download-icon512.png" -Recurse -Depth 3 | Select-Object -First 1
           $iconProperty = ""
           if ($iconFile) {
             Add-Type -AssemblyName System.Drawing
@@ -107,6 +106,7 @@ jobs:
           using System.Drawing;
           using System.IO;
           using System.Windows.Forms;
+          using Microsoft.Web.WebView2.Core;
           using Microsoft.Web.WebView2.WinForms;
 
           namespace DaelansDownloads
@@ -138,13 +138,27 @@ jobs:
                       }
                       catch { }
 
-                      webView = new WebView2
-                      {
-                          Dock = DockStyle.Fill,
-                          Source = new Uri("https://daecoderlover.github.io/Daelan-s-Downloadable-Items/")
-                      };
-
+                      webView = new WebView2 { Dock = DockStyle.Fill };
                       this.Controls.Add(webView);
+                      InitializeAsync();
+                  }
+
+                  private async void InitializeAsync()
+                  {
+                      string userDataFolder = Path.Combine(
+                          Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                          "DaelansDownloads"
+                      );
+
+                      var env = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
+                      await webView.EnsureCoreWebView2Async(env);
+
+                      // Clear cached web files on launch so users always get the latest live site
+                      await webView.CoreWebView2.Profile.ClearBrowsingDataAsync(
+                          CoreWebView2BrowsingDataKinds.CacheStorage | CoreWebView2BrowsingDataKinds.DiskCache
+                      );
+
+                      webView.CoreWebView2.Navigate("https://daecoderlover.github.io/Daelan-s-Downloadable-Items/");
                   }
               }
           }
@@ -159,7 +173,6 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-
           if (-not (Test-Path "win_wrapper\publish\DaelansDownloads.exe")) {
             throw "DaelansDownloads.exe was not found in win_wrapper\publish\"
           }
@@ -182,14 +195,12 @@ jobs:
         shell: pwsh
         run: |
           git config user.name "daelan-bot[bot]"
-          git config user.email "5843671+daelan-bot[bot]@users.noreply.github.com"
+          git config user.email "5843671+daelan-bot[bot]@https://github.com"
           git add -f DaelansDownloads.exe
-
           $changes = git status --porcelain DaelansDownloads.exe
           if (-not [string]::IsNullOrWhiteSpace($changes)) {
             git commit -m "Build DaelansDownloads.exe v${{ github.event.inputs.version_name }}"
             if ($LASTEXITCODE -ne 0) { throw "git commit failed" }
-
             git push
             if ($LASTEXITCODE -ne 0) { throw "git push failed" }
           } else {
