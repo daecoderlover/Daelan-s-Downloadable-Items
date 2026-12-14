@@ -77,7 +77,7 @@ jobs:
 
           Set-Location "win_wrapper"
 
-          # Create C# Project File (.csproj)
+          # Create C# Project File (.csproj) - Framework-dependent so EXE stays under 10 MB
           $csproj = @"
           <Project Sdk="Microsoft.NET.Sdk">
             <PropertyGroup>
@@ -90,7 +90,7 @@ jobs:
               <Product>Daelan's Downloads</Product>
               $iconProperty
               <PublishSingleFile>true</PublishSingleFile>
-              <SelfContained>true</SelfContained>
+              <SelfContained>false</SelfContained>
               <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
             </PropertyGroup>
             <ItemGroup>
@@ -165,11 +165,10 @@ jobs:
           "@
           $programCs | Out-File -FilePath "Program.cs" -Encoding utf8NoBOM
 
-          dotnet publish -c Release -r win-x64 -o publish
+          dotnet publish -c Release -r win-x64 --self-contained false -o publish
           if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 
-      - name: Prepare EXE and Check Size
-        id: prep_exe
+      - name: Move EXE to Root
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -183,15 +182,7 @@ jobs:
           $sizeMB = [math]::Round((Get-Item ".\DaelansDownloads.exe").Length / 1MB, 2)
           Write-Host "Built DaelansDownloads.exe size: $sizeMB MB"
 
-          if ($sizeMB -lt 100) {
-            "can_commit=true" >> $env:GITHUB_OUTPUT
-          } else {
-            "can_commit=false" >> $env:GITHUB_OUTPUT
-            Write-Warning "EXE is $sizeMB MB (>= 100MB GitHub repo limit). Publishing to GitHub Releases instead."
-          }
-
       - name: Save DaelansDownloads.exe Directly into Repository as daelan-bot
-        if: steps.prep_exe.outputs.can_commit == 'true'
         shell: pwsh
         run: |
           git config user.name "daelan-bot[bot]"
@@ -206,14 +197,3 @@ jobs:
           } else {
             Write-Host "No changes to DaelansDownloads.exe to commit."
           }
-
-      - name: Upload EXE to GitHub Release as daelan-bot (Fallback if >= 100MB)
-        if: steps.prep_exe.outputs.can_commit == 'false'
-        uses: softprops/action-gh-release@v2
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
-        with:
-          tag_name: "v${{ github.event.inputs.version_name }}"
-          name: "Daelan's Downloads v${{ github.event.inputs.version_name }}"
-          files: DaelansDownloads.exe
-          make_latest: true
