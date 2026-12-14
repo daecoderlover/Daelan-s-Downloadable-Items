@@ -1,13 +1,13 @@
 {
   "name": "Daelan's Downloadable Items",
-  "short_name": "Daelan Downloads",
+  "short_name": "Daelan's Downloads",
   "description": "Download packs, videos and DAEX/DAE files for Daelan's 3D models and animations.",
   "start_url": "./#",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2c3e50",
-  "version": "1.3.9.9",
+  "version": "1.5.8.7",
   "icons": [
     {
       "src": "download-icon192.png",
