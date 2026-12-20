@@ -222,7 +222,7 @@ if ("serviceWorker" in navigator) {
 }
 
 // === DAELAN'S DOWNLOADABLE WEBSITE — PART 2 ===
-function handleDownload(itemId) {
+async function handleDownload(itemId) {
     const item = items.find(i => i.id === itemId);
     if (!item) return;
 
@@ -232,6 +232,45 @@ function handleDownload(itemId) {
         alert("Offline Error: This item has a Server tag and requires Wi-Fi or Data. Tap + Add to Locals while online to download it offline!");
         return;
     }
+
+    const history = getDownloadHistory();
+    history.unshift({
+        id: item.id,
+        title: item.title,
+        source: isLocal ? "Local" : "Server",
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    localStorage.setItem("daelan-download-history", JSON.stringify(history.slice(0, 30)));
+
+    for (const link of item.downloadLinks) {
+        if (!isFileSafe(link.name)) continue;
+
+        if (isLocal && window.DaelanOfflineStorage) {
+            const savedBlob = await window.DaelanOfflineStorage.getSavedBlob(link, item.id);
+            if (savedBlob) {
+                const blobUrl = URL.createObjectURL(savedBlob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = link.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                continue;
+            }
+        }
+
+        const directUrl = window.DaelanOfflineStorage
+            ? window.DaelanOfflineStorage.toDirectUrl(link.url)
+            : link.url;
+        const a = document.createElement('a');
+        a.href = directUrl;
+        a.download = link.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+}
 
     const history = getDownloadHistory();
     history.unshift({
