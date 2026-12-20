@@ -12,6 +12,36 @@ window.DaelanOfflineStorage = {
             .replace("/raw/", "/");
     },
 
+    async saveToCordovaDataDir(filename, blob) {
+        if (!window.cordova || !window.resolveLocalFileSystemURL || !cordova.file?.dataDirectory) return;
+        return new Promise((resolve) => {
+            window.resolveLocalFileSystemURL(cordova.file.dataDirectory, (rootDir) => {
+                rootDir.getDirectory(".daelan_offline_locals", { create: true }, (hiddenDir) => {
+                    hiddenDir.getFile(filename, { create: true }, (fileEntry) => {
+                        fileEntry.createWriter((writer) => {
+                            writer.onwriteend = () => resolve(true);
+                            writer.onerror = () => resolve(false);
+                            writer.write(blob);
+                        }, () => resolve(false));
+                    }, () => resolve(false));
+                }, () => resolve(false));
+            }, () => resolve(false));
+        });
+    },
+
+    async readFromCordovaDataDir(filename) {
+        if (!window.cordova || !window.resolveLocalFileSystemURL || !cordova.file?.dataDirectory) return null;
+        return new Promise((resolve) => {
+            window.resolveLocalFileSystemURL(
+                cordova.file.dataDirectory + ".daelan_offline_locals/" + filename,
+                (fileEntry) => {
+                    fileEntry.file((file) => resolve(file), () => resolve(null));
+                },
+                () => resolve(null)
+            );
+        });
+    },
+
     async saveItemInBackground(item) {
         if (!item || !Array.isArray(item.downloadLinks)) return false;
         const cache = await caches.open(this.CACHE_NAME);
@@ -19,7 +49,10 @@ window.DaelanOfflineStorage = {
             const directUrl = this.toDirectUrl(link.url);
             const res = await fetch(directUrl);
             if (!res.ok) throw new Error("Failed to fetch " + link.name);
-            await cache.put(directUrl, res.clone());
+            const cloned = res.clone();
+            await cache.put(directUrl, res);
+            const blob = await cloned.blob();
+            await this.saveToCordovaDataDir(`${item.id}_${link.name}`, blob);
         }
         return true;
     },
@@ -30,11 +63,22 @@ window.DaelanOfflineStorage = {
         for (const link of item.downloadLinks) {
             await cache.delete(this.toDirectUrl(link.url), { ignoreSearch: true });
             await cache.delete(link.url, { ignoreSearch: true });
+            if (window.cordova && window.resolveLocalFileSystemURL && cordova.file?.dataDirectory) {
+                window.resolveLocalFileSystemURL(
+                    `${cordova.file.dataDirectory}.daelan_offline_locals/${item.id}_${link.name}`,
+                    (fe) => fe.remove(() => {}, () => {}),
+                    () => {}
+                );
+            }
         }
     },
 
-    async getSavedBlob(link) {
+    async getSavedBlob(link, itemId = "") {
         if (!link) return null;
+        if (itemId) {
+            const nativeFile = await this.readFromCordovaDataDir(`${itemId}_${link.name}`);
+            if (nativeFile) return nativeFile;
+        }
         const cache = await caches.open(this.CACHE_NAME);
         const directUrl = this.toDirectUrl(link.url);
         const match =
