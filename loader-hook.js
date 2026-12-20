@@ -1,4 +1,4 @@
-// Shared Offline Storage Helper (Connects script.js & download.html)
+// Shared Offline Storage Helper (Hidden Data Folder + Browser Cache)
 window.DaelanOfflineStorage = {
     CACHE_NAME: "daelan-offline-locals-v1",
 
@@ -13,7 +13,7 @@ window.DaelanOfflineStorage = {
     },
 
     async saveToCordovaDataDir(filename, blob) {
-        if (!window.cordova || !window.resolveLocalFileSystemURL || !cordova.file?.dataDirectory) return;
+        if (!window.cordova || !window.resolveLocalFileSystemURL || !cordova.file?.dataDirectory) return false;
         return new Promise((resolve) => {
             window.resolveLocalFileSystemURL(cordova.file.dataDirectory, (rootDir) => {
                 rootDir.getDirectory(".daelan_offline_locals", { create: true }, (hiddenDir) => {
@@ -29,16 +29,24 @@ window.DaelanOfflineStorage = {
         });
     },
 
-    async readFromCordovaDataDir(filename) {
-        if (!window.cordova || !window.resolveLocalFileSystemURL || !cordova.file?.dataDirectory) return null;
+    async exportFromCordovaDataDir(hiddenFilename, outputFilename) {
+        if (!window.cordova || !window.resolveLocalFileSystemURL || !cordova.file?.dataDirectory) return false;
+        const hiddenPath = `${cordova.file.dataDirectory}.daelan_offline_locals/${hiddenFilename}`;
+        const targetFolder = cordova.file.externalRootDirectory
+            ? `${cordova.file.externalRootDirectory}Download/`
+            : cordova.file.externalDataDirectory;
+
         return new Promise((resolve) => {
-            window.resolveLocalFileSystemURL(
-                cordova.file.dataDirectory + ".daelan_offline_locals/" + filename,
-                (fileEntry) => {
-                    fileEntry.file((file) => resolve(file), () => resolve(null));
-                },
-                () => resolve(null)
-            );
+            window.resolveLocalFileSystemURL(hiddenPath, (srcEntry) => {
+                window.resolveLocalFileSystemURL(targetFolder, (destDir) => {
+                    srcEntry.copyTo(
+                        destDir,
+                        outputFilename,
+                        () => resolve(true),
+                        () => resolve(false)
+                    );
+                }, () => resolve(false));
+            }, () => resolve(false));
         });
     },
 
@@ -73,12 +81,8 @@ window.DaelanOfflineStorage = {
         }
     },
 
-    async getSavedBlob(link, itemId = "") {
+    async getSavedBlob(link) {
         if (!link) return null;
-        if (itemId) {
-            const nativeFile = await this.readFromCordovaDataDir(`${itemId}_${link.name}`);
-            if (nativeFile) return nativeFile;
-        }
         const cache = await caches.open(this.CACHE_NAME);
         const directUrl = this.toDirectUrl(link.url);
         const match =
@@ -86,28 +90,6 @@ window.DaelanOfflineStorage = {
             (await cache.match(link.url, { ignoreSearch: true }));
         return match ? await match.blob() : null;
     }
-};
-
-window.handleDownload = function(itemId) {
-    const item = items.find(i => i.id === itemId);
-    if (!item) return;
-
-    const isLocal = getSavedLocals().includes(item.id);
-    if (!isLocal && !navigator.onLine) {
-        alert("Offline Error: This item has a Server tag and requires Wi-Fi or Data. Tap + Add to Locals while online to download it offline!");
-        return;
-    }
-
-    const history = getDownloadHistory();
-    history.unshift({
-        id: item.id,
-        title: item.title,
-        source: isLocal ? "Local" : "Server",
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    });
-    localStorage.setItem("daelan-download-history", JSON.stringify(history.slice(0, 30)));
-
-    window.location.href = `download.html?id=${item.id}`;
 };
 
 // Failsafe: never allow Cordova splash loader to stay stuck past 2.5s
@@ -119,15 +101,8 @@ setTimeout(() => {
     });
 }, 2500);
 
-// Dismiss Cordova native SplashScreen immediately when page loads
 document.addEventListener("deviceready", () => {
     if (navigator.splashscreen && navigator.splashscreen.hide) {
         navigator.splashscreen.hide();
     }
 }, false);
-
-setTimeout(() => {
-    if (navigator.splashscreen && navigator.splashscreen.hide) {
-        navigator.splashscreen.hide();
-    }
-}, 2000);
