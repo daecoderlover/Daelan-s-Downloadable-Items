@@ -270,28 +270,7 @@ async function handleDownload(itemId) {
         a.click();
         document.body.removeChild(a);
     }
-}
-
-    const history = getDownloadHistory();
-    history.unshift({
-        id: item.id,
-        title: item.title,
-        source: isLocal ? "Local" : "Server",
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    });
-    localStorage.setItem("daelan-download-history", JSON.stringify(history.slice(0, 30)));
-
-    item.downloadLinks.forEach(link => {
-        if (isFileSafe(link.name)) {
-            const a = document.createElement('a');
-            a.href = link.url;
-            a.download = link.name;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-        }
-    });
-}
+}   
 
 const categoriesBtn = document.getElementById('categories-toggle-btn');
 const categoriesMenu = document.getElementById('categories-menu');
