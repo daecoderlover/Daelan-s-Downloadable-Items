@@ -246,7 +246,18 @@ async function handleDownload(itemId) {
         if (!isFileSafe(link.name)) continue;
 
         if (isLocal && window.DaelanOfflineStorage) {
-            const savedBlob = await window.DaelanOfflineStorage.getSavedBlob(link, item.id);
+            // 1. Cordova Android: copy straight from hidden Data folder to Downloads
+            const exportedNative = await window.DaelanOfflineStorage.exportFromCordovaDataDir(
+                `${item.id}_${link.name}`,
+                link.name
+            );
+            if (exportedNative) {
+                alert(`Saved "${link.name}" from offline Data folder to your Downloads folder!`);
+                continue;
+            }
+
+            // 2. Browser / PWA / WebView2: download from cached offline Blob
+            const savedBlob = await window.DaelanOfflineStorage.getSavedBlob(link);
             if (savedBlob) {
                 const blobUrl = URL.createObjectURL(savedBlob);
                 const a = document.createElement('a');
@@ -270,7 +281,7 @@ async function handleDownload(itemId) {
         a.click();
         document.body.removeChild(a);
     }
-}   
+}
 
 const categoriesBtn = document.getElementById('categories-toggle-btn');
 const categoriesMenu = document.getElementById('categories-menu');
