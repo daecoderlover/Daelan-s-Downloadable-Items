@@ -226,11 +226,15 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (new URL(event.request.url).origin !== self.location.origin || event.request.method !== "GET") return;
+  if (event.request.method !== "GET") return;
   event.respondWith((async () => {
     const offlineCache = await caches.open(OFFLINE_CACHE);
     const cachedLocalFile = await offlineCache.match(event.request, { ignoreSearch: true });
     if (cachedLocalFile) return cachedLocalFile;
+
+    if (new URL(event.request.url).origin !== self.location.origin) {
+      return fetch(event.request);
+    }
 
     if (IS_BETA) {
       await ensureRollbackSelection();
