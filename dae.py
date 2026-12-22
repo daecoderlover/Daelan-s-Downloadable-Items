@@ -152,13 +152,27 @@ PWA URL: """ + PWA_URL + """
 ============================================================""")
 
 def cmd_config_download():
-    keystore_url = GITHUB_RAW + "keystore.txt"
-    dest = os.path.join(DOWNLOAD_DIR, "keystore.txt")
-    print(f"{GREEN}[Success] Downloading keystore.txt -> {dest}{RESET}")
-    try:
-        fetch_with_progress(keystore_url, save_to=dest, label="keystore.txt")
-    except Exception as e:
-        print(f"\n{RED}[Failed] {e}{RESET}")
+    # Save to user's home directory (Termux) OR Downloads folder (Windows/Linux)
+    if os.path.exists("/data/data/com.termux/files/home"):
+        # Termux home — private, not accessible from Android's shared storage!
+        dest_dir = "/data/data/com.termux/files/home"
+    else:
+        # Windows / Linux — Downloads folder
+        dest_dir = DOWNLOAD_DIR
+    
+    dest = os.path.join(dest_dir, "keystore.txt")
+    
+    # Create a fresh local keystore file — nothing from GitHub!
+    content = f"""# Daelan's Downloadable Items — Keystore
+# Created: {time.strftime('%Y-%m-%d %H:%M:%S')}
+# Location: {dest}
+# This file is LOCAL ONLY — never uploaded or shared!
+"""
+    
+    with open(dest, "w", encoding="utf-8") as f:
+        f.write(content)
+    
+    print(f"{GREEN}[Success] Created keystore.txt -> {dest}{RESET}")
 
 def cmd_docs():
     print("""============================================================
