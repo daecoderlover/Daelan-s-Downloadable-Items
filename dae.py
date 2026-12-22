@@ -174,6 +174,24 @@ def cmd_config_download():
     
     print(f"{GREEN}[Success] Created keystore.txt -> {dest}{RESET}")
 
+def read_keystore():
+    home = os.path.expanduser("~")
+    path = os.path.join(home, "keystore.txt")
+    
+    if not os.path.exists(path):
+        return None
+    
+    keystore = {}
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if "=" in line:
+                k, v = line.split("=", 1)
+                keystore[k.strip()] = v.strip()
+    return keystore
+
 def cmd_docs():
     print("""============================================================
 DAELAN'S DOWNLOADABLE ITEMS DOCS (v1.5.0.15 / CLI v0.0.2)
