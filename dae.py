@@ -16,6 +16,7 @@ PWA_URL = "https://" + "daecoderlover.github" + ".io/Daelan-s-Downloadable-Items
 
 if os.name == "nt":
     os.system("")
+
 BLUE = "\033[94m"
 GREEN = "\033[92m"
 RED = "\033[91m"
@@ -65,6 +66,7 @@ def fetch_text(url):
     req = urllib.request.Request(url, headers={"User-Agent": "dae-cli/0.0.2"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read().decode("utf-8")
+
 def load_items():
     local_json = os.path.join(REPO_DIR, "items.json")
     if os.path.exists(local_json):
@@ -72,7 +74,6 @@ def load_items():
             raw_items = json.load(f)
     else:
         raw_items = json.loads(fetch_text(GITHUB_RAW + "items.json"))
-
     items = []
     for it in raw_items:
         links = it.get("downloadLinks") or it.get("links") or []
@@ -138,31 +139,50 @@ def cmd_download(item_id_str):
     except Exception as e:
         print(f"\n{RED}[Failed] {e}{RESET}")
 
+def cmd_config():
+    print("""============================================================
+DAE CONFIG
+============================================================
+CLI Version: 0.0.2
+Items JSON Source: Local (if present) or GitHub Raw
+Download Directory: """ + DOWNLOAD_DIR + """
+Worker URL: """ + WORKER_URL + """
+GitHub Raw: """ + GITHUB_RAW + """
+PWA URL: """ + PWA_URL + """
+============================================================""")
+
+def cmd_config_download():
+    keystore_url = GITHUB_RAW + "keystore.txt"
+    dest = os.path.join(DOWNLOAD_DIR, "keystore.txt")
+    print(f"{GREEN}[Success] Downloading keystore.txt -> {dest}{RESET}")
+    try:
+        fetch_with_progress(keystore_url, save_to=dest, label="keystore.txt")
+    except Exception as e:
+        print(f"\n{RED}[Failed] {e}{RESET}")
+
 def cmd_docs():
     print("""============================================================
 DAELAN'S DOWNLOADABLE ITEMS DOCS (v1.5.0.15 / CLI v0.0.2)
 ============================================================
 GitHub Repository: https://github.com
 Live Storefront:   https://github.io
-
 [HOW TO USE]
 - download <id>                  Download item from items.json to device Downloads
 - upload <file_path>             Upload file (max 100 MB) to files_for_download
+- config                         Print current configuration
+- config download                Download keystore.txt to Downloads folder
 - install <apk|pwa|exe|ipk|msi>  Install app package to your device
 - pkg update dae                 Sync latest dae.py & items.json from GitHub
 - docs                           Print this documentation in terminal
 - exit                           Exit D: prompt
-
 [BUG FIXES & CHANGELOG]
 * v1.5.0.15: Moved item catalog to items.json with offline Service Worker caching.
 * v0.0.2 CLI: Added interactive D: shell for Termux, CMD, PowerShell, and macOS.
 * Fix: Validated items.json key quoting & stripped Windows CRLF for Termux.
 * Fix: Added safety filter blocking unverified executable uploads on web.
-
 [Q&A]
 Q: Where do downloads go?
 A: /sdcard/Download on Android Termux, or your ~/Downloads folder on PC/Mac.
-
 Q: Why isn't my upload live right away?
 A: Uploads go to the files_for_download branch for review before items.json.
 ============================================================""")
@@ -174,7 +194,6 @@ def run_line(tokens):
         tokens = tokens[1:]
     if not tokens:
         return True
-
     cmd = tokens[0].lower()
     if cmd in ("exit", "quit"):
         return False
@@ -182,20 +201,25 @@ def run_line(tokens):
         cmd_upload(" ".join(tokens[1:]))
     elif cmd == "download" and len(tokens) >= 2:
         cmd_download(tokens[1])
+    elif cmd == "config":
+        if len(tokens) >= 2 and tokens[1].lower() == "download":
+            cmd_config_download()
+        else:
+            cmd_config()
     elif cmd == "install" and len(tokens) >= 2:
-        cmd_install(tokens[1])
+        print(f"{RED}[Notice] cmd_install is reserved and not fully implemented yet!{RESET}")
     elif cmd == "pkg" and len(tokens) >= 3 and tokens[1].lower() in ("install", "update") and tokens[2].lower() == "dae":
         subprocess.run(["git", "-C", REPO_DIR, "pull"], check=False)
-    elif cmd == "docs": cmd_docs()
+    elif cmd == "docs":
+        cmd_docs()
     else:
-        print("Commands: upload <path> | download <id> | install <apk|pwa|exe|ipk|msi> | pkg update dae | exit")
+        print("Commands: upload <path> | download <id> | config | config download | install <apk|pwa|exe|ipk|msi> | pkg update dae | docs | exit")
     return True
 
 def main():
     if len(sys.argv) > 1:
         run_line(sys.argv[1:])
         return
-
     if os.path.isdir(REPO_DIR):
         os.chdir(REPO_DIR)
     print("Daelan's Downloadable Items Beta v0.0.2 (Using items.json v1.5.0.15 (Beta))")
