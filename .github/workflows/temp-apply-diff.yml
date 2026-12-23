@@ -3,20 +3,19 @@ name: Temporary Apply Diff
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   apply-patch:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
 
       - name: Configure Git
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@github.com"
+          git config user.name "daecoderlover"
+          git config user.email "daecoderlover@github.com"
 
       - name: Apply CHANGES.diff and clean up
         run: |
