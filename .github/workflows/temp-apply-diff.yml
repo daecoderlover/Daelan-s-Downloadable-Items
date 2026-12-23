@@ -1,0 +1,31 @@
+name: Temporary Apply Diff
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@github.com"
+
+      - name: Apply CHANGES.diff and clean up
+        run: |
+          git apply CHANGES.diff
+          rm CHANGES.diff
+          rm .github/workflows/temp-apply-diff.yml
+
+      - name: Commit and push changes
+        run: |
+          git add .
+          git commit -m "Apply changes from CHANGES.diff"
+          git push
