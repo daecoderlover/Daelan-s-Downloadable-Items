@@ -1,6 +1,14 @@
 // === DAELAN'S DOWNLOADABLE WEBSITE — PART 1 ===
-const BLOCKED_EXTENSIONS = ['.exe', '.bat', '.cmd', '.ps1', '.vbs', '.jse', '.wsf', 
-                            '.msi', '.reg', '.com', '.scr', '.hta', '.cpl', '.jar', '.app'];
+const BLOCKED_EXTENSIONS = ['.exe', '.bat', '.cmd', '.ps1', '.vbs', '.jse', '.wsf',
+                            '.msi', '.reg', '.com', '.scr', '.hta', '.cpl', '.jar', '.app',
+                            '.dll', '.so', '.bin', '.msix', '.msixbundle', '.sys', '.drv'];
+
+// Escape text before it is interpolated into card HTML (prevents markup injection from catalog data)
+function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
 const MEDIA_CATEGORIES = ["Media", "Video", "Photo", "Audio"];
 const DOCUMENTS_CATEGORIES = ["Documents", "PDF", "Macros", "Slideshows", "Spreadsheets"];
 const PROGRAMMING_CATEGORIES = ["Programming", "Web (HTML/CSS/JS)", "Python", "C / C++", "Scripts & Configs"];
@@ -87,7 +95,7 @@ function createItemCard(item) {
         : '<span class="badge-server">Server (Wi-Fi/Data)</span>';
 
     const categoryBadge = item.category
-        ? '<span class="badge-cat">' + item.category + '</span>'
+        ? '<span class="badge-cat">' + esc(item.category) + '</span>'
         : '';
 
     const addLocalBtn = isLocal
@@ -97,7 +105,7 @@ function createItemCard(item) {
     const thumbHTML = item.thumbnail
         ? (item.isVideoThumbnail
             ? '<video src="' + item.thumbnail + '#t=0.5" muted loop playsinline preload="metadata" style="width:100%; height:100%; object-fit:cover; display:block;" onclick="toggleCardVideo(this)"></video>'
-            : '<img src="' + item.thumbnail + '" alt="' + item.title + '" style="width:100%; height:100%; object-fit:cover; display:block;">')
+            : '<img src="' + esc(item.thumbnail) + '" alt="' + esc(item.title) + '" style="width:100%; height:100%; object-fit:cover; display:block;">')
         : '';
     const playHTML = item.isVideoThumbnail
         ? '<div class="play-icon" onclick="event.stopPropagation(); toggleCardVideo(this.parentElement.querySelector(\'video\'))" style="cursor:pointer; pointer-events:auto; z-index:5;"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>'
@@ -121,16 +129,16 @@ function createItemCard(item) {
                     '<span>Download File</span>' +
                 '</button>' +
             '</div>' +
-            '<span class="card-size-badge">' + item.fileSize + '</span>' +
+            '<span class="card-size-badge">' + esc(item.fileSize) + '</span>' +
         '</div>' +
         '<div class="card-content">' +
             '<div>' +
                 '<div class="badges-row">' + sourceBadge + categoryBadge + '</div>' +
-                '<h3 class="card-title">' + item.title + '</h3>' +
-                '<p class="card-desc">' + item.description + '</p>' +
+                '<h3 class="card-title">' + esc(item.title) + '</h3>' +
+                '<p class="card-desc">' + esc(item.description) + '</p>' +
             '</div>' +
             '<div>' +
-                '<div class="card-meta"><span style="display:inline-flex; align-items:center; gap:5px;"><svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="currentColor" style="width:14px; height:14px;"><path fill-rule="evenodd" d="M6.75 2.25A.75.75 0 0 1 7.5 3v1.5h9V3A.75.75 0 0 1 18 3v1.5h.75a3 3 0 0 1 3 3v11.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3H6V3a.75.75 0 0 1 .75-.75Zm13.5 9a1.5 1.5 0 0 0-1.5-1.5H5.25a1.5 1.5 0 0 0-1.5 1.5v7.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5v-7.5Z" clip-rule="evenodd" /></svg>' + item.dateCreated + '</span></div>' +
+                '<div class="card-meta"><span style="display:inline-flex; align-items:center; gap:5px;"><svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="currentColor" style="width:14px; height:14px;"><path fill-rule="evenodd" d="M6.75 2.25A.75.75 0 0 1 7.5 3v1.5h9V3A.75.75 0 0 1 18 3v1.5h.75a3 3 0 0 1 3 3v11.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V7.5a3 3 0 0 1 3-3H6V3a.75.75 0 0 1 .75-.75Zm13.5 9a1.5 1.5 0 0 0-1.5-1.5H5.25a1.5 1.5 0 0 0-1.5 1.5v7.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5v-7.5Z" clip-rule="evenodd" /></svg>' + esc(item.dateCreated) + '</span></div>' +
                 '<div class="card-actions">' +
                     addLocalBtn +
                     '<button class="download-btn" onclick="handleDownload(' + item.id + ')" style="display:inline-flex; align-items:center; justify-content:center; gap:6px;"><svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="currentColor" style="width:15px; height:15px;"><path fill-rule="evenodd" d="M12 2.25a.75.75 0 0 1 .75.75v11.69l3.22-3.22a.75.75 0 1 1 1.06 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-4.5-4.5a.75.75 0 1 1 1.06-1.06l3.22 3.22V3a.75.75 0 0 1 .75-.75Zm-9 13.5a.75.75 0 0 1 .75.75v2.25a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V16.5a.75.75 0 0 1 1.5 0v2.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V16.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" /></svg><span>Download ' + countText + '</span></button>' +
@@ -180,9 +188,12 @@ async function addToLocals(itemId, btnElement) {
     }
 
     try {
+        let savedAny = false;
         if (window.DaelanOfflineStorage) {
-            await window.DaelanOfflineStorage.saveItemInBackground(item);
+            // Returns true only when at least one real file blob was saved/cached
+            savedAny = await window.DaelanOfflineStorage.saveItemInBackground(item);
         }
+        if (!savedAny) throw new Error("No file bytes could be saved offline");
 
         // Also cache thumbnail in background if available
         if (item.thumbnail && !item.isVideoThumbnail) {
@@ -271,9 +282,36 @@ async function handleDownload(itemId) {
             }
         }
 
+        // Marked Local but no saved blob was found: never silently fall back to the network while offline
+        if (isLocal && !navigator.onLine) {
+            alert("Offline copy of " + link.name + " is missing. Go online, tap + Add to Locals again, then download.");
+            return;
+        }
+
         const directUrl = window.DaelanOfflineStorage
             ? window.DaelanOfflineStorage.toDirectUrl(link.url)
             : link.url;
+
+        // Prefer fetch -> Blob so the `download` name is respected on cross-origin hosts
+        // (raw.githubusercontent.com ignores the anchor `download` attribute).
+        try {
+            const resp = await fetch(directUrl, { credentials: "omit" });
+            if (resp.ok) {
+                const blob = await resp.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = link.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                continue;
+            }
+        } catch (fetchErr) {
+            console.warn("Blob download failed, falling back to link navigation:", fetchErr);
+        }
+
         const a = document.createElement('a');
         a.href = directUrl;
         a.download = link.name;
@@ -478,9 +516,13 @@ function toggleCategorySubmenu(event, groupKey) {
             const saved = currentCategoryFilter;
             const list = CATEGORY_GROUPS[saved];
             const origItems = items.map(i => i.category);
-            items.forEach(i => { if (list.includes(i.category)) i.category = saved; });
-            origFilter();
-            items.forEach((i, idx) => i.category = origItems[idx]);
+            try {
+                items.forEach(i => { if (list.includes(i.category)) i.category = saved; });
+                origFilter();
+            } finally {
+                // Always restore original categories, even if rendering throws
+                items.forEach((i, idx) => { if (idx < origItems.length) i.category = origItems[idx]; });
+            }
         } else {
             origFilter();
         }
@@ -506,9 +548,14 @@ function copyItemLink(itemId, btnEl) {
     const item = items.find(i => i.id === itemId);
     if (!item || !item.downloadLinks.length) return;
 
-    const url = item.downloadLinks[0].url;
+    const safeLinks = item.downloadLinks.filter(l => l.url && isFileSafe(l.name));
+    if (!safeLinks.length) {
+        alert("No safe downloadable link for this item (blocked file type).");
+        return;
+    }
+    const url = safeLinks[0].url;
     if (navigator.clipboard) {
-        navigator.clipboard.writeText(url);
+        navigator.clipboard.writeText(url).catch(err => console.warn("Copy failed:", err));
     }
     const labelSpan = btnEl.querySelector('span') || btnEl;
     const origText = labelSpan.innerText;

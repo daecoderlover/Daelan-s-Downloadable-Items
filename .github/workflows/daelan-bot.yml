@@ -54,11 +54,12 @@ jobs:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.PRIVATE_KEY }}
 
-      - name: Checkout repository as daelan-bot
+      # Always check out main: bot_brain.py and config.xml live there.
+      # The files_for_download branch only holds uploaded assets and would make this step fail.
+      - name: Checkout repository as daelan-bot (main)
         uses: actions/checkout@v4
         with:
           token: ${{ steps.app-token.outputs.token }}
-          ref: ${{ github.event.workflow_run.head_branch || github.ref_name }}
 
       - name: Run Python Bot Brain
         env:
@@ -80,6 +81,6 @@ jobs:
         run: |
           git config user.name "daelan-bot[bot]"
           git config user.email "5843671+daelan-bot[bot]@users.noreply.github.com"
-          git add config.xml
+          git add .github/workflows/config.xml
           git diff --quiet && git diff --staged --quiet || git commit -m "chore(bot): update config.xml rules"
           git push

@@ -67,16 +67,17 @@
 
       <section id="how-to-use">
         <h2>How to Use (Web &amp; CLI)</h2>
-        <p><strong>1. Web Storefront:</strong> Search, filter by category, save items to Local (Offline) cache, or upload files up to 100 MB.</p>
+        <p><strong>1. Web Storefront:</strong> Search, filter by category, save items to Local (Offline) cache, or upload files up to 50 MB from the website.</p>
         <p style="margin-top:10px;"><strong>2. CLI Setup (Linux / Termux / macOS):</strong></p>
         <pre>git clone --depth 30 https://github.com/daecoderlover/Daelan-s-Downloadable-Items &amp;&amp; cd Daelan-s-Downloadable-Items &amp;&amp; chmod +x dae.py &amp;&amp; ln -sf "$(pwd)/dae.py" "$PREFIX/bin/dae" &amp;&amp; dae</pre>
         <p><strong>3. CLI Setup (Windows CMD / PowerShell):</strong></p>
         <pre>git clone --depth 30 https://github.com/daecoderlover/Daelan-s-Downloadable-Items &amp;&amp; cd Daelan-s-Downloadable-Items &amp;&amp; python dae.py</pre>
         <ul>
           <li><code>download &lt;id&gt;</code> — Downloads an item by numeric ID from <code>items.json</code> into your device's Downloads folder.</li>
-          <li><code>upload &lt;file_path&gt;</code> — Sends a file (up to 100 MB) to the <code>files_for_download</code> review branch.</li>
-          <li><code>install &lt;apk|pwa|exe|ipk|msi&gt;</code> — Fetches and opens the installer for your platform.</li>
-          <li><code>pkg update dae</code> — Pulls the latest <code>dae.py</code> and <code>items.json</code> updates.</li>
+          <li><code>upload &lt;file_path&gt;</code> — Sends a file to the <code>files_for_download</code> review branch (CLI accepts up to 100 MB).</li>
+          <li><code>install &lt;apk|exe|deb&gt;</code> — Fetches and opens the published installer for your platform.</li>
+          <li><code>user login</code> — Verifies a stored account (passwords are stored as PBKDF2-SHA256 hashes, never plain text).</li>
+          <li><code>pkg update dae</code> — Downloads the latest <code>dae.py</code> and <code>items.json</code> (no git clone required).</li>
           <li><code>dae docs</code> — Prints this full documentation right inside your terminal.</li>
         </ul>
       </section>
@@ -117,13 +118,12 @@
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
           <div style="background:#020617; border:1px solid rgba(56,189,248,0.25); border-radius:11px; padding:15px;">
             <div style="display:flex; align-items:center; gap:9px; margin-bottom:8px;">
-              <img src="https://githubusercontent.com" alt="BPM Music" style="width:28px; height:28px; border-radius:6px;" />
+              <img src="download-icon192.png" alt="BPM Music" style="width:28px; height:28px; border-radius:6px;" />
               <strong style="color:#F8FAFC; font-size:15px;">BPM Music</strong>
             </div>
             <p style="font-size:13px; color:#94A3B8; margin-bottom:12px;">Real-time ECG heart rhythm monitor, custom waveforms, recording studio, and Code Blue minigames.</p>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <a class="btn btn-github" href="https://github.io" target="_blank" rel="noopener">Open Web App</a>
-              <a class="btn btn-home" href="https://github.com" target="_blank" rel="noopener">GitHub Repo</a>
+              <a class="btn btn-home" href="https://github.com/daecoderlover/BPM-Music" target="_blank" rel="noopener">GitHub Repo</a>
             </div>
           </div>
 
@@ -134,8 +134,8 @@
             </div>
             <p style="font-size:13px; color:#94A3B8; margin-bottom:12px;">Download <code>dae.py</code> directly to run the cross-platform <code>D:</code> terminal client on Termux, Windows, macOS, or Linux.</p>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <a class="btn btn-github" href="https://githubusercontent.com" download="dae.py">Download dae.py</a>
-              <a class="btn btn-home" href="https://github.com" target="_blank" rel="noopener">View Source</a>
+              <a class="btn btn-github" href="https://raw.githubusercontent.com/daecoderlover/Daelan-s-Downloadable-Items/main/dae.py" download="dae.py">Download dae.py</a>
+              <a class="btn btn-home" href="https://github.com/daecoderlover/Daelan-s-Downloadable-Items" target="_blank" rel="noopener">View Source</a>
             </div>
           </div>
         </div>

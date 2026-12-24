@@ -16,6 +16,25 @@ RUN_URL = os.environ.get("RUN_URL", "")
 CONFIG_PATH = os.path.join(os.path.dirname(__file__), "config.xml")
 
 
+def wf_matches(rule_wf, wf_name):
+    """Match a config.xml workflow rule against the real GitHub Actions run name.
+
+    Exact names drift (e.g. config says "CodeQL", run name is "CodeQL Advanced"),
+    so fall back to case-insensitive substring matching; "any" matches everything.
+    """
+    rule_wf = (rule_wf or "any").strip()
+    if rule_wf in ("any", "*", ""):
+        return True
+    wf_name = (wf_name or "").strip().lower()
+    rule = rule_wf.lower()
+    return rule in wf_name or wf_name.startswith(rule)
+
+
+def check_graphql(res):
+    if isinstance(res, dict) and res.get("errors"):
+        raise RuntimeError("GraphQL error(s): " + "; ".join(e.get("message", "unknown") for e in res["errors"]))
+
+
 def gh_api(endpoint, method="GET", data=None):
     url = "https://api." + "github.com" + endpoint if endpoint.startswith("/") else endpoint
     req = urllib.request.Request(url, method=method)
@@ -82,6 +101,7 @@ def post_discussion(disc_num, body):
             "query": query_repo,
             "variables": {"owner": OWNER, "repo": REPO_NAME}
         })
+        check_graphql(res)
         repo_data = res["data"]["repository"]
         repo_id = repo_data["id"]
         cat_id = next(iter(repo_data["discussionCategories"]["nodes"]))["id"]
@@ -103,6 +123,7 @@ def post_discussion(disc_num, body):
                 "body": body
             }
         })
+        check_graphql(created)
         new_d = created["data"]["createDiscussion"]["discussion"]
         print(f"Created brand-new Discussion #{new_d['number']}")
     else:
@@ -117,6 +138,7 @@ def post_discussion(disc_num, body):
             "query": query_id,
             "variables": {"owner": OWNER, "repo": REPO_NAME, "num": int(num_str)}
         })
+        check_graphql(res)
         disc_id = res["data"]["repository"]["discussion"]["id"]
 
         mutation = """
@@ -145,7 +167,7 @@ def execute_action(target_type, number, branch, raw_msg, attach_file):
     )
 
     if attach_file.strip():
-        file_url = f"https://github.com{REPO}/blob/{branch}/{attach_file.strip()}"
+        file_url = f"https://github.com/{REPO}/blob/{branch}/{attach_file.strip()}"
         body += f"\n\n📎 **Attached File:** [`{attach_file.strip()}`]({file_url})"
 
     if target_type == "Issues":
@@ -153,7 +175,7 @@ def execute_action(target_type, number, branch, raw_msg, attach_file):
     elif target_type == "Discussions":
         post_discussion(number, body)
     elif target_type == "Compare Branches":
-        compare_url = f"https://github.com{REPO}/compare/main...{branch}"
+        compare_url = f"https://github.com/{REPO}/compare/main...{branch}"
         full_msg = f"{body}\n\n🔀 **Compare Branches:** [main ↔ {branch}]({compare_url})"
         post_discussion(number, full_msg)
 
@@ -190,11 +212,17 @@ def main():
             r_status = rule.attrib.get("status", "any")
             r_branch = (rule.findtext("branch") or "all").strip()
 
-            if r_wf not in ("any", WF_NAME):
+            if not wf_matches(r_wf, WF_NAME):
                 continue
             if r_status not in ("any", WF_STATUS):
                 continue
             if r_branch not in ("all", BRANCH):
+                continue
+
+            # CodeQL runs on every push: a clean scan must not spam a new Discussion.
+            # Only failures are reported, and they go to Issues via the codeql-alert rule.
+            if WF_STATUS == "success" and "codeql" in WF_NAME.lower() and r_wf == "any":
+                print(f"Skipping success announcement for noisy workflow: {WF_NAME}")
                 continue
 
             execute_action(

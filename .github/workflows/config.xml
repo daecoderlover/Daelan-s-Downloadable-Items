@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <daelan_bot_config>
     <!-- Rule 1: CodeQL finds syntax errors or dangerous code -->
-    <rule id="codeql-alert" workflow="CodeQL" status="failure">
+    <rule id="codeql-alert" workflow="CodeQL Advanced" status="failure">
         <branch>all</branch>
         <type>Issues</type>
         <number>auto</number>

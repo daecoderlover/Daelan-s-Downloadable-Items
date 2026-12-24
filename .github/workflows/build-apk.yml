@@ -46,6 +46,11 @@ jobs:
       - name: Accept Android SDK Licenses
         run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
+      - name: Install Android Platform 33 & Build Tools
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-33" "build-tools;33.0.2"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+
       - name: Install Cordova
         run: npm install -g cordova
     
@@ -56,7 +61,7 @@ jobs:
 
           cordova create app_wrapper io.github.daecoderlover.daelansitems "DaelansDownloads"
           rm -rf app_wrapper/www/*
-          cp -r index.html download.html style.css script.js loader-hook.js sw.js manifest.json download-icon192.png download-icon512.png.png Daelan_0_web app_wrapper/www/ 2>/dev/null || true
+          cp -r index.html download.html docs.html style.css script.js loader-hook.js sw.js manifest.json items.json download-icon192.png download-icon512.png Daelan_0_web app_wrapper/www/ 2>/dev/null || true
 
           
           ICON_PATH=$(find . -maxdepth 3 -name "download-icon192.png" | head -n 1)

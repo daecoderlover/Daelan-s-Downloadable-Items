@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="google-site-verification" content="og6FeBb6OchdvgFyNtK5Zou97V8IQocQrxjziH6Pafs" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="app-version" content="v1.5.8.7">
+    <meta name="app-version" content="v1.5.9.2">
 
     <title>Daelan's Downloadable Items</title>
     <link rel="stylesheet" href="style.css">
@@ -496,7 +496,7 @@
           </svg>
           <div id="gh-upload-filename" style="font-weight:600;">Tap to choose a file (Max 50 MB)</div>
           <div style="font-size:11px; color:#94A3B8; margin-top:3px;">Target: <code>files_for_download/assets/</code></div>
-          <input type="file" id="gh-upload-file" style="display:none;" onchange="const f = this.files && this.files[0]; document.getElementById('gh-upload-filename').textContent = f ? f.name + ' (' + (f.size / 1024 / 1024).toFixed(2) + ' MB)' : 'Tap to choose a file (Max 100 MB)'" />
+          <input type="file" id="gh-upload-file" style="display:none;" onchange="const f = this.files && this.files[0]; document.getElementById('gh-upload-filename').textContent = f ? f.name + ' (' + (f.size / 1024 / 1024).toFixed(2) + ' MB)' : 'Tap to choose a file (Max 50 MB)'" />
         </label>
 
         <!-- Submit to files_for_download Button -->
@@ -576,7 +576,7 @@
             statusEl.textContent = 'Upload failed: ' + err.message;
           } finally {
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Uploadq';
+            submitBtn.textContent = 'Upload';
           }
         }
       </script>
@@ -1011,8 +1011,8 @@
         </div>
     </div>
 
-    <!-- Floating Debug Info Panel -->
-    <div id="debug-panel">
+    <!-- Floating Debug Info Panel (hidden in production; uncomment/remove hidden to inspect) -->
+    <div id="debug-panel" hidden>
         [DEBUG] Status: <span id="debug-status" style="color: #ff9900;">Checking...</span><br>
         [DEBUG] Version: <span id="debug-version" style="color: #fff;">1.5.8.7</span><br>
         [DEBUG] Device: <span id="debug-device" style="color: #00d8ff;">Detecting...</span>
@@ -1025,16 +1025,18 @@ const installButton = document.getElementById('install-app-btn');
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;
-  installButton.style.display = 'block';
+  if (installButton) installButton.style.display = 'block';
 });
 
-installButton.addEventListener('click', async () => {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  installButton.style.display = 'none';
-});
+if (installButton) {
+  installButton.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installButton.style.display = 'none';
+  });
+}
 </script>
 <script>
   window.deferredInstallPrompt = window.deferredInstallPrompt || null;

@@ -51,18 +51,30 @@ window.DaelanOfflineStorage = {
     },
 
     async saveItemInBackground(item) {
-        if (!item || !Array.isArray(item.downloadLinks)) return false;
+        if (!item || !Array.isArray(item.downloadLinks) || !item.downloadLinks.length) return false;
         const cache = await caches.open(this.CACHE_NAME);
+        let savedAny = false;
         for (const link of item.downloadLinks) {
+            if (!link || !link.url) continue;
             const directUrl = this.toDirectUrl(link.url);
-            const res = await fetch(directUrl);
-            if (!res.ok) throw new Error("Failed to fetch " + link.name);
-            const cloned = res.clone();
-            await cache.put(directUrl, res);
-            const blob = await cloned.blob();
-            await this.saveToCordovaDataDir(`${item.id}_${link.name}`, blob);
+            try {
+                const res = await fetch(directUrl, { cache: "no-store" });
+                if (!res.ok) throw new Error("Failed to fetch " + link.name + " (HTTP " + res.status + ")");
+                // Keep two clones: one for the Cache API, one for the Cordova Data folder blob
+                const blobClone = res.clone();
+                const keyClone = res.clone();
+                await cache.put(directUrl, res);
+                // Store under both keys so getSavedBlob() and callers using the original URL agree
+                await cache.put(link.url, keyClone);
+                const blob = await blobClone.blob();
+                await this.saveToCordovaDataDir(`${item.id}_${link.name}`, blob);
+                savedAny = true;
+            } catch (e) {
+                console.warn("Offline save failed for", link.name, e);
+            }
         }
-        return true;
+        // Only true when at least one real file byte was cached/saved
+        return savedAny;
     },
 
     async removeItemFromBackground(item) {
