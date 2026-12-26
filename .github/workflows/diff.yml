@@ -1,0 +1,32 @@
+name: Apply CHANGES.diff
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'CHANGES.diff'
+
+jobs:
+  apply-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+
+      - name: Apply diff and clean up patch file
+        run: |
+          if [ -f "CHANGES.diff" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@github.com"
+            
+            git apply --whitespace=fix CHANGES.diff
+            git rm CHANGES.diff
+            
+            git add -A
+            git commit -m "Apply CHANGES.diff"
+            git push
+          else
+            echo "No CHANGES.diff file found."
+          fi
